@@ -95,8 +95,8 @@ Fase 1 (fusion end-to-end, qs-ocr): 29 %.
 | easyocr | 0,0803 | +0,0369 | 46 % | +0,0398 | 46 % |
 | paddleocr | 0,0910 | +0,0483 | 52 % | +0,0505 | 52 % |
 
-LATE di atas IMAGE di **12 dari 12** sel (minimum +0,006). CONCAT tidak: di qs-ocr seed 43
-CONCAT 0,8188 < IMAGE 0,8386 (minimum −0,020).
+LATE di atas IMAGE di **12 dari 12** sel (minimum +0,006). CONCAT tidak: di bawah IMAGE pada dua sel,
+qs-ocr seed 43 (0,8188 < 0,8386, minimum −0,020) dan tesseract seed 42 (0,8266 < 0,8315).
 
 ### Uji missing modality
 

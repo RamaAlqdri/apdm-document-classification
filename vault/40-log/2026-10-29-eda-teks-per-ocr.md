@@ -56,3 +56,15 @@ Run ulang memakai semua cache; pemeriksaan kewarasan bagian 8 identik dengan run
   Advertisement/Form/News di luar sebaran utama. Kualitatif saja.
 
 Dimasukkan ke laporan `proposal/naskah` Subbagian 4.2.3 (Tabel 10, Gambar 4).
+
+## Laporan Bab 4 diperluas (permintaan pengguna: lebih detail, mudah dibaca)
+
+- Subbagian 4.1 baru "Cara Membaca Hasil" (OA, macro F1, ±, poin, McNemar b/c, p Holm,
+  potensi/panen, selisih missing modality) dan kotak "Cara membaca" di bawah tabel utama.
+- Tabel baru, semua dari `reports/fase2/*.csv`: rincian McNemar cabang teks per seed (b/c),
+  F1 per kelas TEXT dengan rentang antar-mesin, OA per seed seluruh grid, macro F1, McNemar
+  antar-OCR pada keluaran fusion, Spearman H3a, McNemar LATE vs CONCAT dengan b/c, ringkasan
+  hipotesis H1-H4b; pembacaan matriks konfusi per kelas.
+- Koreksi: CONCAT di bawah IMAGE pada **dua** sel (qs-ocr seed 43 dan tesseract seed 42),
+  bukan satu; diperbaiki juga di [[16-fusi-per-ocr]].
+- Laporan kini 38 halaman.

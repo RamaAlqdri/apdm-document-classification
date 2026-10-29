@@ -6,6 +6,8 @@
 \usepackage{gaya/ubtesis}
 \usepackage{makecell}  % sel tabel bertumpuk
 \addbibresource{referensi.bib}
+% Kotak "Cara membaca" di bawah tabel hasil.
+\newenvironment{carabaca}{\begin{quote}\small\textbf{Cara membaca.}~}{\end{quote}}
 
 % Penomoran laporan: 1, 1.1, Tabel 1, Gambar 1, (1) — tidak mengikuti nomor bab.
 \renewcommand\thesection{\arabic{section}}
