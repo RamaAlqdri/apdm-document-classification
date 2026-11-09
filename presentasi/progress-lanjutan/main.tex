@@ -1,0 +1,298 @@
+% Compile from this directory: latexmk -pdf main.tex
+% Content-only 16:9 slides for transfer into the existing Canva template.
+% Sources: the three local papers, src/, reports/fase2/*.csv.
+% Reporting scope: gap synthesis, pipeline clarification, OCR and TEXT results.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{helvet}
+\usepackage{array,booktabs,tabularx,colortbl,tikz}
+\geometry{paperwidth=19.2cm,paperheight=10.8cm}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{24334C}
+\definecolor{teal}{HTML}{168D92}
+\definecolor{paper}{HTML}{F3F6FB}
+\definecolor{muted}{HTML}{566176}
+\definecolor{rulegray}{HTML}{CDD5DF}
+\definecolor{warm}{HTML}{FFF3DF}
+\definecolor{bluewash}{HTML}{E6EEF9}
+\definecolor{greenwash}{HTML}{E2F1EA}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{frametitle}{fg=ink,bg=paper}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{itemize item}{fg=teal}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{\hfill\usebeamerfont{footline}\color{muted}\insertframenumber\hspace{8mm}\vspace{3mm}}
+\setbeamertemplate{frametitle}{\vspace{3mm}\insertframetitle\par\vspace{1.2mm}{\color{teal}\rule{11mm}{1.1pt}}\vspace{1mm}}
+\setbeamertemplate{itemize items}[circle]
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tbl}{\fontsize{8.7}{11}\selectfont\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{5pt}}
+\newcommand{\smalltbl}{\fontsize{8}{10}\selectfont\renewcommand{\arraystretch}{1.17}\setlength{\tabcolsep}{4pt}}
+\newcommand{\src}[1]{\par\vspace{2mm}{\fontsize{6.4}{8}\selectfont\color{muted}Sumber: #1\par}}
+\newcommand{\take}[1]{\par\vspace{3mm}{\color{teal}\rule{\linewidth}{0.5pt}}\par\vspace{1mm}\textbf{#1}\par}
+\tikzset{box/.style={draw=ink!60,rounded corners=1pt,align=center,inner sep=4pt,font=\fontsize{8}{10}\selectfont},arr/.style={-{Stealth[length=1.8mm]},thick,draw=ink!80}}
+\hypersetup{pdftitle={Progress Lanjutan APDM: OCR dan Pipeline Multimodal},pdfauthor={Kelompok 2 APDM},colorlinks=true,urlcolor=teal}
+\begin{document}
+
+% 01. Same title and author order as the supplied presentation.
+\begin{frame}[plain]
+  \vspace{5mm}
+  {\small\color{teal}\textbf{Kelompok 2\quad APDM\quad Progress Lanjutan}}\par
+  \vspace{12mm}
+  {\LARGE\bfseries Pengaruh Mesin OCR terhadap\par
+  Pemanfaatan Modalitas Teks pada\par
+  Klasifikasi Dokumen Multimodal\par}
+  \vspace{5mm}
+  {\color{muted}Gap penelitian, rincian pipeline, dan hasil cabang teks}\par
+  \vfill
+  {\small
+  \begin{tabular}{@{}ll@{}}
+    Yulian Anggreaif Rudamaga & 256150100011001\\
+    Zalzabila Rani & 256150100011008\\
+    Ramadhani Al-Qadri & 256150100011010
+  \end{tabular}}\par
+  \vspace{5mm}
+\end{frame}
+
+% 02. Literature synthesis, not a claim of global novelty.
+\begin{frame}[t]{Gap Penelitian: OCR dan Model Teks}
+  \tbl
+  \begin{tabularx}{\linewidth}{@{}L{2.05cm}YYY@{}}
+    \toprule
+    \textbf{Penelitian} & \textbf{Pendekatan sebelumnya} & \textbf{Pertanyaan yang belum terjawab} & \textbf{Dasar pengembangan}\\\midrule
+    Audebert (2020) & Tesseract, FastText, CNN 1D, dan MobileNetV2. Analisis noise serta oracle sudah tersedia.
+    & Bagaimana hasil klasifikasi berubah ketika OCR diganti dengan model lain tetap?
+    & Menjadikan kondisi OCR sebagai variabel eksperimen.\\\midrule
+    Kanchi (2022) & Tesseract 4, preprocessing teks, BERT dan HAN. Kinerja klasifikasi teks tersendiri tidak dilaporkan.
+    & Bagaimana memisahkan pengaruh OCR dari perubahan representasi dan model teks?
+    & Mengunci model teks dan melaporkan hasil setiap unimodal.\\\midrule
+    Kashyap (2026) & OCR komersial tanpa nama, BERT dan EfficientNetB3. Fusion menggunakan rata-rata logit.
+    & Seberapa sensitif kinerja terhadap pilihan OCR yang dapat diidentifikasi dan diulang?
+    & Mendokumentasikan mesin, versi, sumber citra, dan keluaran OCR.\\\bottomrule
+  \end{tabularx}
+  \take{Gap bersama: pengaruh pilihan OCR belum diisolasi pada kondisi model dan data yang sama.}
+  \src{Audebert, Bagian 4--5; Kanchi, Bagian 3--4; Kashyap, Bagian 3--4.}
+\end{frame}
+
+% 03. Separates empirical gaps, reporting limitations, and future directions.
+\begin{frame}[t]{Gap Penelitian: Evaluasi dan Arah Pengembangan}
+  \smalltbl
+  \begin{tabularx}{\linewidth}{@{}L{2.05cm}YYL{2.35cm}@{}}
+    \toprule
+    \textbf{Penelitian} & \textbf{Keterbatasan / celah} & \textbf{Pengembangan yang mungkin} & \textbf{Posisi proyek}\\\midrule
+    Audebert & Rerata tiga run tanpa simpangan baku. Detail split terbatas. Tidak ada uji langsung penghilangan modalitas.
+    & Split eksplisit, variasi hasil, serta evaluasi ketergantungan pada modalitas.
+    & Evaluasi terkontrol.\\\midrule
+    Audebert & Pengujian foto, rotasi, dan kondisi pengambilan nyata terbatas.
+    & Robustness pada dokumen dunia nyata.
+    & Di luar fokus saat ini.\\\midrule
+    Kanchi & Hasil teks dan ablasi embedding tidak lengkap. Metrik klasifikasi terutama akurasi. Protokol partisi kurang rinci.
+    & Baseline teks, macro-F1, hasil per kelas, dan split yang dapat diulang.
+    & Penguatan evaluasi.\\\midrule
+    Kanchi & Fusion fitur memakai konkatenasi. Co-attention dan pengecilan model menjadi arah lanjutan.
+    & Interaksi antarmodalitas dan efisiensi total.
+    & Pengembangan terpisah.\\\midrule
+    Kashyap & Bobot late fusion tetap. Protokol transfer berbeda. Robustness OCR berat dan multibahasa masih terbuka.
+    & Fusion terkontrol, bobot adaptif, atau representasi tahan noise.
+    & Pembanding lanjutan.\\\midrule
+    Ketiganya & Posisi dua dimensi teks tidak menjadi masukan eksplisit. Pengaruh OCR antarmesin belum diuji.
+    & Fitur spasial ringan atau perbandingan OCR terkontrol.
+    & \textbf{OCR dipilih dahulu.}\\\bottomrule
+  \end{tabularx}
+  \src{Sintesis metode, evaluasi, dan future work tiga paper. Daftar ini membatasi tinjauan pada paper tersebut, bukan seluruh literatur.}
+\end{frame}
+
+% 04. No retrospective relabeling of the original hypothesis identifiers.
+\begin{frame}[t]{Fokus Pengembangan dan Rumusan Masalah}
+  \textbf{Gap yang dipilih}\par\vspace{1mm}
+  Pengaruh pilihan OCR terhadap cabang teks dan manfaat fusion belum diisolasi pada arsitektur serta pembagian data yang sama.
+  \vspace{3mm}
+  \begin{enumerate}
+    \item Seberapa besar pilihan kondisi OCR mengubah kinerja cabang teks pada Tobacco3482?
+    \item Apakah cabang teks yang lebih kuat memberi manfaat lebih besar ketika digabung dengan citra?
+  \end{enumerate}
+  \vspace{2mm}
+  {\tbl\begin{tabularx}{\linewidth}{@{}L{2.7cm}Y@{}}
+    \toprule
+    \textbf{Komponen} & \textbf{Ketentuan eksperimen}\\\midrule
+    Variabel tahap ini & Empat kondisi keluaran OCR.\\
+    Dikontrol & FastText + CNN 1D, backbone MobileNetV2, preprocessing, struktur FC, dan split.\\
+    Kemajuan yang disajikan & Sintesis gap, pipeline rinci, dan hasil klasifikasi TEXT tiga seed.\\
+    Batas pembahasan & Dataset Tobacco3482 dan embedding FastText. Evaluasi fusion dibahas berikutnya.\\\bottomrule
+  \end{tabularx}}\par
+  \src{Rancangan proyek dan dua rumusan masalah pada presentasi sebelumnya.}
+\end{frame}
+
+% 05. Correctly separates QS-OCR provenance and the project's adapted split.
+\begin{frame}[t]{Kondisi OCR dan Pembagian Data}
+  \tbl
+  \begin{tabularx}{\linewidth}{@{}L{2.2cm}L{3.5cm}Y@{}}
+    \toprule
+    \textbf{Kondisi} & \textbf{Mesin / versi} & \textbf{Sumber dan peran}\\\midrule
+    QS-OCR & Tesseract 4 beta & Teks rilis penulis dari TIF asli. Acuan, bukan OCR ulang dari JPG proyek.\\
+    Tesseract-JPG & Tesseract 5.4 & OCR ulang pada citra JPG proyek.\\
+    EasyOCR & EasyOCR 1.7.2 & OCR ulang pada citra JPG yang sama.\\
+    PaddleOCR & PaddleOCR 3.7.0, model PP-OCRv5 mobile & OCR ulang pada citra JPG yang sama.\\\bottomrule
+  \end{tabularx}
+  \vspace{3mm}
+  \textbf{Adaptasi protokol Audebert}\par\vspace{1mm}
+  3.482 dokumen, 10 kelas. Setiap seed memakai \textbf{720 latih + 80 validasi + 2.682 uji}.
+  Split acak terstratifikasi diulang untuk seed 42, 43, dan 44. Semua kondisi memakai indeks yang sama.\par
+  \vspace{2mm}
+  {\small\color{muted}Empat kondisi, tiga keluarga mesin. Perbandingan dengan QS-OCR juga melibatkan perbedaan versi dan sumber citra. Split proyek bukan replikasi persis k-fold Audebert.}
+  \src{QS-OCR release; reports/fase2/ocr\_meta.json; src/splits.py.}
+\end{frame}
+
+% 06. Only the CONCAT reference pipeline is expanded in this reporting stage.
+\begin{frame}[t]{Pipeline Klasifikasi yang Diajukan}
+  \centering
+  \begin{tikzpicture}[x=1cm,y=1cm]
+    \node[box,fill=bluewash,text width=2.0cm] (img) at (0,2.25) {Citra JPG\\Tobacco3482};
+    \node[box,fill=bluewash,text width=2.6cm] (prep) at (3.25,2.25) {Preprocessing citra\\384 $\times$ 384, normalisasi};
+    \node[box,fill=bluewash,text width=2.35cm] (cnn) at (6.65,2.25) {MobileNetV2\\fitur 1280 dimensi};
+    \node[box,fill=warm,text width=2.0cm] (ocr) at (0,0.65) {Tesseract-JPG\\EasyOCR / PaddleOCR};
+    \node[box,fill=warm,text width=2.0cm] (qs) at (0,-0.85) {QS-OCR acuan\\TIF asli, teks rilis};
+    \node[box,fill=warm,text width=2.6cm] (txt) at (3.25,0.25) {Teks sesuai ID dokumen\\Tokenisasi, padding\\FastText 500 $\times$ 300};
+    \node[box,fill=warm,text width=2.35cm] (textcnn) at (6.65,0.25) {CNN 1D\\fitur 128 dimensi};
+    \node[box,fill=greenwash,text width=2.6cm] (fusion) at (10.05,1.25) {Proyeksi citra\\1280 ke 128\\Konkatenasi 256\\FC dan 10 kelas};
+    \node[box,text width=2.35cm] (eval) at (6.65,-1.15) {TEXT / IMAGE\\FUSION\\OA dan macro-F1\\set uji yang sama};
+    \draw[arr] (img)--(prep);\draw[arr] (prep)--(cnn);
+    \draw[arr] (img)--(ocr);\draw[arr] (ocr.east)--(txt.west);
+    \draw[arr] (qs.east)-|(txt.south);
+    \draw[arr] (txt)--(textcnn);
+    \draw[arr] (cnn.east)-|(fusion.north);\draw[arr] (textcnn.east)--(fusion.west);
+    \draw[arr] (fusion.south)|-(eval.east);
+  \end{tikzpicture}
+  \vspace{1mm}
+  \begin{minipage}{\linewidth}\small
+    \textbf{Alur pelatihan:} latih IMAGE dan TEXT secara terpisah, bekukan encoder, lalu latih proyeksi dan head CONCAT pada fitur latih. Validasi memilih checkpoint.
+  \end{minipage}
+  \src{notebooks/pipeline.ipynb; src/experiment.py. Diagram memperinci CONCAT sebagai jalur acuan pada pembahasan ini.}
+\end{frame}
+
+% 07. Explicitly distinguishes OCR input, classifier preprocessing and representation.
+\begin{frame}[t]{Preprocessing Citra dan Teks}
+  \tbl
+  \begin{tabularx}{\linewidth}{@{}L{2.15cm}YY@{}}
+    \toprule
+    \textbf{Tahap} & \textbf{Cabang citra} & \textbf{Cabang teks}\\\midrule
+    Masukan & Citra JPG halaman dokumen. & Teks OCR sesuai ID dokumen.\\\midrule
+    Preprocessing & Grayscale, duplikasi tiga kanal, resize langsung 384 $\times$ 384 tanpa padding. & Tokenisasi spaCy. Buang token tanda baca dan whitespace.\\\midrule
+    Penyeragaman & Konversi tensor [0,1], lalu normalisasi mean dan std ImageNet. & Ambil 500 token pertama. Tambahkan zero-padding jika kurang dari 500.\\\midrule
+    Representasi & MobileNetV2 menghasilkan fitur citra. & FastText subword menghasilkan vektor 300 dimensi per token.\\\midrule
+    Ketentuan & Transformasi sama untuk train, validasi, dan test. Tanpa augmentasi acak. & Huruf besar/kecil, angka, stopword, dan salah eja dipertahankan. Tanpa stemming atau lemmatization.\\\bottomrule
+  \end{tabularx}
+  \take{Resize 384 $\times$ 384 berlaku untuk classifier citra, bukan resize bersama sebelum OCR.}
+  \src{src/datasets.py; src/models/image\_model.py; src/text\_features.py; src/ocr.py.}
+\end{frame}
+
+% 08. Architecture is fixed across conditions; weights of the head remain trainable.
+\begin{frame}[t]{Struktur FC dan Mekanisme Pelatihan}
+  \centering
+  \begin{tikzpicture}[node distance=4mm and 5mm]
+    \node[box,fill=bluewash,text width=2.25cm] (i) {Fitur citra\\MobileNetV2\\1280 dimensi};
+    \node[box,fill=bluewash,right=of i,text width=2.2cm] (p) {FC proyeksi\\1280 $\to$ 128};
+    \node[box,fill=warm,below=10mm of i,text width=2.25cm] (t) {Fitur CNN 1D\\128 dimensi};
+    \node[box,fill=greenwash,right=8mm of p,yshift=-8mm,text width=2.0cm] (c) {Konkatenasi\\128 + 128 = 256};
+    \node[box,fill=greenwash,right=of c,text width=2.4cm] (h) {FC 256 $\to$ 256\\BatchNorm, ReLU\\Dropout 0,5};
+    \node[box,right=of h,text width=1.55cm] (o) {FC 256 $\to$ 10\\prediksi kelas};
+    \draw[arr](i)--(p);\draw[arr](p.east)-|(c.north);
+    \draw[arr](t.east)-|(c.south);\draw[arr](c)--(h);\draw[arr](h)--(o);
+  \end{tikzpicture}
+  \vspace{4mm}
+  {\tbl\begin{tabularx}{\linewidth}{@{}L{2.75cm}Y@{}}
+    \toprule
+    \textbf{Komponen} & \textbf{Status saat melatih CONCAT}\\\midrule
+    Encoder citra dan teks & Sudah dilatih sebagai unimodal, lalu dibekukan.\\
+    FC proyeksi dan head & Bobot dilatih. Strukturnya sama pada seluruh kondisi OCR.\\
+    Hubungan dengan Audebert & Mengadaptasi fusi fitur. Proyek memakai encoder beku, paper memakai end-to-end. Lebar head 256 adalah keputusan implementasi.\\\bottomrule
+  \end{tabularx}}\par
+  \src{src/models/fusion.py, ConcatHead; Audebert, Bagian 3.3 dan 4.2.}
+\end{frame}
+
+% 09. Deliberately a recap with interpretation; it does not claim OCR correctness.
+\begin{frame}[t]{Eksplorasi OCR: Ringkasan dan Pembacaan}
+  \tbl
+  \begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+    \toprule
+    \textbf{Ukuran, 3.482 dokumen} & \textbf{QS-OCR} & \textbf{Tesseract} & \textbf{EasyOCR} & \textbf{PaddleOCR}\\\midrule
+    Kata alfabetik per halaman, median & 160 & 161 & 157 & 162\\
+    Halaman tanpa kata alfabetik & 1,06\% & 0,60\% & 0,17\% & 0,06\%\\
+    Proporsi OOV, median & 0,055 & 0,057 & 0,136 & 0,054\\\bottomrule
+  \end{tabularx}
+  \vspace{5mm}
+  \begin{itemize}\setlength\itemsep{2mm}
+    \item Panjang teks median relatif dekat pada keempat kondisi.
+    \item PaddleOCR paling sedikit menghasilkan halaman tanpa kata alfabetik.
+    \item EasyOCR memiliki proporsi OOV median tertinggi, meski halaman kosong lebih sedikit daripada Tesseract-JPG.
+  \end{itemize}
+  \take{Statistik OCR adalah proksi. Kegunaannya untuk klasifikasi perlu diperiksa melalui model TEXT.}
+  \src{reports/fase2/ocr\_ringkasan.csv. Tanpa transkripsi acuan, hasil ini tidak mengukur CER atau akurasi pembacaan OCR.}
+\end{frame}
+
+% 10. New progress, limited to the existing unimodal experiment.
+\begin{frame}[t]{Hasil Klasifikasi Teks pada Empat Kondisi OCR}
+  \tbl
+  \begin{tabularx}{\linewidth}{@{}Yrr@{}}
+    \toprule
+    \textbf{Kondisi OCR} & \textbf{OA (\%)} & \textbf{Macro-F1 (\%)}\\\midrule
+    QS-OCR & $72{,}66 \pm 0{,}59$ & $70{,}17 \pm 0{,}53$\\
+    Tesseract-JPG & $69{,}70 \pm 0{,}47$ & $65{,}47 \pm 0{,}83$\\
+    EasyOCR & $71{,}55 \pm 0{,}61$ & $68{,}62 \pm 0{,}95$\\
+    \rowcolor{greenwash}PaddleOCR & $\mathbf{75{,}14 \pm 0{,}43}$ & $\mathbf{72{,}00 \pm 0{,}57}$\\\bottomrule
+  \end{tabularx}
+  \vspace{3mm}
+  \begin{itemize}\setlength\itemsep{1.5mm}
+    \item Selisih OA PaddleOCR dan Tesseract-JPG mencapai \textbf{5,44 poin persentase}.
+    \item OOV EasyOCR lebih tinggi, tetapi klasifikasinya lebih baik daripada Tesseract-JPG. OOV saja belum cukup untuk memilih OCR.
+    \item Perbedaan PaddleOCR dan Tesseract-JPG signifikan pada ketiga seed setelah koreksi Holm (McNemar, $p<0{,}05$).
+  \end{itemize}
+  {\small\color{muted}FastText + CNN 1D dan split dikontrol. Angka adalah rerata $\pm$ SD populasi dari tiga seed, bukan interval kepercayaan.}
+  \src{reports/fase2/unimodal\_per\_seed.csv; tabel\_utama\_oa.csv; tabel\_utama\_f1.csv; uji\_h1\_mcnemar\_antar\_ocr.csv.}
+\end{frame}
+
+% 11. Reporting next step, not a claim that already-completed work is unexecuted.
+\begin{frame}[t]{Ringkasan Progress dan Pembahasan Berikutnya}
+  \tbl
+  \begin{tabularx}{\linewidth}{@{}L{3.1cm}Y@{}}
+    \toprule
+    \textbf{Bagian} & \textbf{Kemajuan yang disampaikan}\\\midrule
+    Dasar pengembangan & Gap tiga paper dirangkum. Pengaruh OCR dipilih sebagai fokus terkontrol.\\
+    Metode & Asal empat kondisi OCR, preprocessing, split, struktur FC, dan urutan training diperjelas.\\
+    Hasil baru & Evaluasi TEXT tiga seed menunjukkan perbedaan OA sampai 5,44 poin persentase.\\
+    Pembahasan berikutnya & Evaluasi CONCAT terhadap IMAGE dan TEXT untuk menilai apakah manfaat OCR terbawa ke klasifikasi multimodal.\\\bottomrule
+  \end{tabularx}
+  \vspace{5mm}
+  \textbf{Kesimpulan tahap ini}\par\vspace{2mm}
+  Pilihan OCR memengaruhi kinerja cabang teks pada FastText + CNN 1D. Statistik keluaran OCR saja belum menjelaskan seluruh perbedaan kinerja.\par
+  \vspace{3mm}
+  {\color{muted}Manfaat terhadap fusion dibahas terpisah. Hasil TEXT belum membuktikan besarnya pemanfaatan teks oleh model gabungan.}
+\end{frame}
+
+% 12. References also serve as a spare slide for questions.
+\begin{frame}[t]{Referensi dan Sumber Hasil}
+  \small
+  \begin{enumerate}\setlength\itemsep{3mm}
+    \item Audebert, N., Herold, C., Slimani, K., dan Vidal, C. (2020).
+    \emph{Multimodal Deep Networks for Text and Image-Based Document Classification.}
+    ECML PKDD 2019 Workshops, CCIS 1167.\\
+    {\footnotesize DOI: \href{https://doi.org/10.1007/978-3-030-43823-4_35}{10.1007/978-3-030-43823-4\_35}}
+    \item Kanchi, S., et al. (2022).
+    \emph{EmmDocClassifier: Efficient Multimodal Document Image Classifier for Scarce Data.}
+    Applied Sciences, 12(3), 1457.\\
+    {\footnotesize DOI: \href{https://doi.org/10.3390/app12031457}{10.3390/app12031457}}
+    \item Kashyap, A., Mittal, M., dan Singh, S. (2026).
+    \emph{Multimodal Fusion and Supervised Contrastive Learning for Robust Document Image Classification.}
+    International Journal of Intelligent Systems, 4241437.\\
+    {\footnotesize DOI: \href{https://doi.org/10.1155/int/4241437}{10.1155/int/4241437}}
+  \end{enumerate}
+  \vspace{2mm}
+  {\footnotesize\color{muted}Hasil kelompok berasal dari eksekusi pipeline proyek, tersimpan pada reports/fase2/.}
+\end{frame}
+\end{document}

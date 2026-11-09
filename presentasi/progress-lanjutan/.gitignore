@@ -1,0 +1,11 @@
+# Reproducible per-slide exports and convenience package remain local deliverables.
+png/
+paket-canva.zip
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk

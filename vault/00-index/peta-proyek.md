@@ -117,6 +117,7 @@ setiap sel Fase 2. Prompt lengkap per tahap ada di [[rencana-prompt]].
 Sejak 2026-10-22 tahap 10-12 dijalankan oleh satu notebook, `notebooks/pipeline.ipynb`
 ([[2026-10-22-pipeline-end-to-end]]). Notebook per tahap lama ada di `notebooks/arsip/`.
 - [x] **13** — Sintesis Fase 2 → [[sintesis-fase-2]], log [[2026-10-24-hasil-fase-2]]
+- [x] Presentasi progress lanjutan (12 slide, gap + pipeline + hasil TEXT) → [[2026-11-09-presentasi-progress-lanjutan]]; sumber `presentasi/progress-lanjutan/main.tex`
 - [ ] **14** — Rancangan teks sebagai objek, dengan kontrol [[larson-2025-id-codes]]
 
 ## MOC lain
