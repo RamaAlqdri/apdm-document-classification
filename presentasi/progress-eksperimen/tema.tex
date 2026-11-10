@@ -1,0 +1,35 @@
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage{helvet}
+\usepackage{array,booktabs,tabularx,colortbl,tikz}
+\geometry{paperwidth=19.2cm,paperheight=10.8cm}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\renewcommand{\familydefault}{\sfdefault}
+\definecolor{ink}{HTML}{24334C}
+\definecolor{teal}{HTML}{168D92}
+\definecolor{paper}{HTML}{F3F6FB}
+\definecolor{muted}{HTML}{566176}
+\definecolor{rulegray}{HTML}{CDD5DF}
+\definecolor{warm}{HTML}{FFF3DF}
+\definecolor{bluewash}{HTML}{E6EEF9}
+\definecolor{greenwash}{HTML}{E2F1EA}
+\setbeamercolor{normal text}{fg=ink,bg=paper}
+\setbeamercolor{frametitle}{fg=ink,bg=paper}
+\setbeamercolor{structure}{fg=teal}
+\setbeamercolor{itemize item}{fg=teal}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamersize{text margin left=8mm,text margin right=8mm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{headline}{}
+\setbeamertemplate{footline}{\hfill\usebeamerfont{footline}\color{muted}\insertframenumber\hspace{8mm}\vspace{3mm}}
+\setbeamertemplate{frametitle}{\vspace{3mm}\insertframetitle\par\vspace{1.2mm}{\color{teal}\rule{11mm}{1.1pt}}\vspace{1mm}}
+\setbeamertemplate{itemize items}[circle]
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tbl}{\fontsize{8.7}{11}\selectfont\renewcommand{\arraystretch}{1.22}\setlength{\tabcolsep}{5pt}}
+\newcommand{\smalltbl}{\fontsize{8}{10}\selectfont\renewcommand{\arraystretch}{1.17}\setlength{\tabcolsep}{4pt}}
+\newcommand{\src}[1]{\par\vspace{2mm}{\fontsize{6.4}{8}\selectfont\color{muted}Sumber: #1\par}}
+\newcommand{\take}[1]{\par\vspace{3mm}{\color{teal}\rule{\linewidth}{0.5pt}}\par\vspace{1mm}\textbf{#1}\par}
+\tikzset{box/.style={draw=ink!60,rounded corners=1pt,align=center,inner sep=4pt,font=\fontsize{8}{10}\selectfont},arr/.style={-{Stealth[length=1.8mm]},thick,draw=ink!80}}
+\hypersetup{pdftitle={Progress APDM: Metodologi dan Eksperimen},pdfauthor={Kelompok 2 APDM},colorlinks=true,urlcolor=teal}

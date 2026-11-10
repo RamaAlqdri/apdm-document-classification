@@ -1,0 +1,8 @@
+\begin{tabularx}{\linewidth}{@{}L{1cm}YYL{1.4cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Perbandingan dan kontrol} & \textbf{Keluaran yang dibaca} & \textbf{Tujuan}\\\midrule
+E1 & Empat OCR pada FastText + CNN1D dan split yang sama. & OA, macro-F1, perbedaan prediksi antar-OCR. & RM1\\\midrule
+E2 & IMAGE pada tiga seed. Model per seed dipakai bersama seluruh kondisi OCR. & Baseline citra sebelum menambah teks. & RM2\\\midrule
+E3 & CONCAT vs LATE pada model unimodal yang sama, untuk empat OCR. & Kinerja gabungan, gain terhadap IMAGE, McNemar antar-fusi. & RM2\\\midrule
+E4 & Kinerja TEXT dibandingkan dengan gain fusion dan potensi oracle. & Hubungan kekuatan teks dan manfaat fusion, secara eksploratif. & RM2\\\bottomrule
+\end{tabularx}
