@@ -1,0 +1,56 @@
+\section{E5: Kinerja Cabang Teks per Kelas}
+Analisis per kelas melengkapi E1 dengan menunjukkan letak perubahan ketika keluaran OCR diganti. Tabel berikut berisi rerata F1 per kelas dari tiga seed. Label E5 dan E6 meneruskan penomoran pelaporan E1--E4. Keduanya merangkum hasil yang sudah tersedia.
+
+{\tbl\input{tabel/kelas}}\par
+\sumber{\path{reports/fase2/f1_per_kelas_text.csv}; F1 dalam persen}
+
+Email dan Resume konsisten tinggi di keempat kondisi. Sebaliknya, F1 Advertisement berubah dari 44,52\% pada Tesseract-JPG menjadi 62,18\% pada PaddleOCR, rentang 17,66 poin. Note memperlihatkan pengecualian terhadap peringkat makro. PaddleOCR menghasilkan macro-F1 tertinggi, tetapi memiliki F1 Note terendah, sedangkan QS-OCR mencapai F1 Note tertinggi. Temuan ini memperkuat alasan menyajikan macro-F1 dan F1 per kelas bersama OA.
+
+Perbandingan tersebut bersifat deskriptif. Jumlah dokumen tiap kelas berbeda, dan statistik OCR tanpa transkripsi acuan tidak mengidentifikasi galat pembacaan yang menyebabkan perubahan F1 tertentu.
+
+\subsection{Hubungan dengan hasil fusi}
+Korelasi Spearman antara OA TEXT dan gain fusi pada 12 kombinasi OCR--seed adalah 0,517 untuk LATE dan 0,287 untuk CONCAT. Nilai ini sejalan dengan pola E4 bahwa hubungan kekuatan teks dan gain berbeda menurut aturan fusi. Set uji dan beberapa model dipakai bersama, sehingga korelasi dibaca sebagai pola eksploratif. Oracle tetap menjadi acuan komplementaritas dua prediksi unimodal.
+
+\subsection{Asal pertanyaan sensitivitas}
+Pada Fase 1, model fusi end-to-end menghasilkan OA 83,42\% dan OA IMAGE 80,86\%. Menolkan masukan teks menggeser OA fusi sekitar 0,15 poin dalam uji diagnostik tersebut. Hasil ini memotivasi pelatihan cabang secara terpisah dan evaluasi sensitivitas pada Fase 2. Kedua fase berbeda dalam skema pelatihan dan kondisi OCR, sehingga perbandingan angkanya tidak mengisolasi satu perubahan.
+\sumber{\path{vault/50-hasil/sintesis-akhir.md}; naskah hasil penelitian, analisis Spearman}
+\clearpage
+
+\section{E6: Uji Missing Modality dan Pemeriksaan Pengganti}
+Satu modalitas diganti pada data uji, sementara modalitas lain dan bobot model dipertahankan. Untuk CONCAT, pengganti berbentuk fitur. Untuk LATE, pengganti berbentuk logit. Pengganti pertama adalah keluaran encoder pada masukan kosong. Pengganti kedua adalah rerata keluaran dari data latih pada seed dan kondisi bersangkutan. Ketika teks diganti, OA dibaca terhadap IMAGE. Ketika citra diganti, OA dibaca terhadap TEXT. Ini merupakan uji sensitivitas masukan, dengan keterbatasan yang berasal dari pilihan pengganti.
+
+\subsection{Teks diganti pada CONCAT}
+{\tbl\input{tabel/tanpa-teks-concat}}\par
+\sumber{\path{reports/fase2/uji_lanjutan_selisih.csv}; selisih OA terhadap IMAGE dalam poin}
+Pengganti rerata memulihkan banyak dari penurunan yang terlihat pada pengganti kosong. EasyOCR dan PaddleOCR berada sekitar 2,6--2,7 poin di bawah IMAGE dengan pengganti rerata. Pada QS-OCR dan Tesseract-JPG, jarak 10,8--13,0 poin masih tersisa. Rerata latih mengurangi masalah yang terlihat ketika memakai pengganti kosong, tetapi tetap menghasilkan pasangan fitur artifisial.
+
+\subsection{Teks diganti pada LATE}
+{\tbl\input{tabel/tanpa-teks-late}}\par
+\sumber{\path{reports/fase2/uji_lanjutan_selisih.csv}; selisih OA terhadap IMAGE dalam poin}
+LATE tanpa teks berada dalam 2,2 poin dari IMAGE pada semua kondisi ketika menggunakan keluaran teks kosong, tetapi jatuh 7,4--13,2 poin dengan rerata logit teks. Penambahan vektor logit tetap menggeser skor relatif antarkelas. Pada LATE dengan pengganti kosong, korelasi eksploratif antara OA TEXT dan penurunan OA saat teks diganti adalah 0,683. Kedekatan hasil ke baseline IMAGE mendukung pembacaan sensitivitas tersebut, dengan batasan bahwa hasil masih bergantung pada pengganti yang dipakai.
+
+\subsection{Citra diganti}
+Saat citra diganti dengan rerata representasi latih, OA rata-rata LATE dan CONCAT berada paling jauh 4,24 poin di bawah TEXT pada setiap kondisi OCR. Dengan pengganti kosong, jaraknya sekitar 11--35 poin. Hasil tersebut mendukung sebagian hipotesis H4a bahwa pilihan pengganti menjelaskan kejatuhan pada uji awal.
+\clearpage
+
+\section{Prediksi Note dan Ringkasan Hipotesis}
+\subsection{Pemeriksaan prediksi Note}
+{\tbl\input{tabel/note}}\par
+\sumber{\path{reports/fase2/uji_lanjutan_porsi_note.csv}; proporsi prediksi Note dalam persen}
+
+Proporsi aktual kelas Note sekitar 5,78\%. Pengganti teks kosong membuat CONCAT memprediksi Note pada 72,69\% dokumen di QS-OCR dan 75,58\% di Tesseract-JPG. Untuk memeriksa dugaan bahwa pola ini muncul dari contoh berteks kosong di data latih, head dilatih kembali setelah contoh kosong disisihkan dari latih dan validasi. Evaluasi tetap memakai set uji yang sama.
+
+Lonjakan bertahan, bahkan meningkat pada Tesseract-JPG. Pada EasyOCR dan PaddleOCR, tokenisasi tidak menghasilkan dokumen kosong untuk model, tetapi pengganti kosong tetap meningkatkan prediksi Note. Hasil ini tidak mendukung H4b. Pengganti rerata menurunkan lonjakan pada seluruh kondisi, dan mekanisme yang menyebabkan vektor kosong mengarahkan prediksi ke Note belum diidentifikasi.
+
+\subsection{Status hipotesis penelitian}
+Penomoran hipotesis mengikuti naskah penelitian. H1 terkait RM1. H3a dan H3b terkait RM2 pada presentasi. H4a dan H4b adalah pemeriksaan lanjutan atas uji penggantian modalitas.
+
+{\tbl\begin{tabularx}{\linewidth}{@{}L{1cm}YY@{}}\toprule
+\textbf{ID} & \textbf{Dugaan} & \textbf{Penilaian}\\\midrule
+H1 & OCR mengubah kinerja klasifikasi teks. & Didukung pada tiga seed untuk pasangan PaddleOCR dan Tesseract-JPG.\\
+H3a & Teks lebih kuat lebih dimanfaatkan. & Indikasi eksploratif lebih jelas pada LATE. Ukuran gain CONCAT berhubungan lemah dengan OA TEXT.\\
+H3b & LATE lebih tahan saat cabang timpang. & Tidak didukung dalam protokol ini. Arah perbedaan berubah menurut kondisi dan seed.\\
+H4a & Penurunan dipengaruhi pengganti. & Didukung sebagian. Rerata memperbaiki kondisi tanpa citra dan sebagian CONCAT tanpa teks.\\
+H4b & Lonjakan Note berasal dari contoh kosong di latih. & Tidak didukung. Lonjakan masih tampak setelah penyisihan.\\
+H2 & BERT mengurangi selisih antar-OCR. & Belum diuji. Eksperimen menggunakan FastText.\\\bottomrule
+\end{tabularx}}\par

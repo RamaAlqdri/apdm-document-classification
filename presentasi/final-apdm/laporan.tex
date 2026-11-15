@@ -1,0 +1,209 @@
+% Compile: latexmk -pdf laporan.tex
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[indonesian]{babel}
+\usepackage[margin=25mm]{geometry}
+\usepackage{lmodern,microtype,amsmath,array,booktabs,tabularx,colortbl,tikz,enumitem,needspace}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{24334C}\definecolor{teal}{HTML}{168D92}
+\definecolor{bluewash}{HTML}{E6EEF9}\definecolor{warm}{HTML}{FFF3DF}\definecolor{greenwash}{HTML}{E2F1EA}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\setlist{nosep,leftmargin=*}
+\newcommand{\tbl}{\small\renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}}
+\newcommand{\sumber}[1]{{\footnotesize\textit{Sumber: #1.}\par}}
+\hypersetup{pdftitle={Laporan Akhir APDM},pdfauthor={Kelompok 2 APDM}}
+\begin{document}
+\begin{titlepage}\centering
+\vspace*{15mm}
+{\Large\bfseries LAPORAN AKHIR PENELITIAN\par}\vspace{12mm}
+{\LARGE\bfseries Pengaruh Mesin OCR terhadap Pemanfaatan Modalitas Teks pada Klasifikasi Dokumen Multimodal\par}
+\vspace{10mm}{\large Spesifikasi Metodologi, Rancangan Eksperimen,\\dan Evaluasi Fusion\par}
+\vspace{18mm}
+\begin{tabular}{ll}Yulian Anggreaif Rudamaga & 256150100011001\\Zalzabila Rani & 256150100011008\\Ramadhani Al-Qadri & 256150100011010\end{tabular}
+\vfill
+{\large Analisis dan Pemrosesan Data Multimodal\par
+Program Studi Magister Ilmu Komputer\par Fakultas Ilmu Komputer\par Universitas Brawijaya\par}
+\vspace{8mm}15 November 2026
+\end{titlepage}
+
+\section{Tujuan dan Rumusan Masalah}
+Laporan ini menindaklanjuti masukan mengenai spesifikasi metodologi, rancangan eksperimen, metode pembanding, dan keterkaitan eksperimen dengan rumusan masalah. Cakupannya meliputi eksplorasi OCR, evaluasi cabang teks dan dua aturan fusion, hasil per kelas, serta uji sensitivitas terhadap modalitas yang hilang. Seluruh angka berasal dari hasil eksekusi proyek yang sudah tersimpan, bukan eksperimen baru untuk penyusunan laporan.
+
+\subsection{Dasar pengembangan}
+Audebert et al.~\cite{audebert} menunjukkan manfaat penggabungan citra dan teks OCR melalui baseline unimodal, hasil per kelas, dan oracle. Namun, pilihan mesin OCR tidak dijadikan faktor eksperimen. Kanchi et al.~\cite{kanchi} memakai Tesseract 4 dengan BERT dan HAN, sedangkan Kashyap et al.~\cite{kashyap} memakai OCR komersial yang namanya tidak disebutkan. Ketiganya belum mengisolasi pengaruh pilihan OCR pada model dan split yang sama. Ini merupakan gap terhadap tiga paper yang ditinjau, bukan klaim bahwa seluruh literatur belum meneliti topik tersebut.
+
+\subsection{Rumusan masalah pelaporan}
+\begin{enumerate}[label=\textbf{RM\arabic*.}]
+\item Seberapa besar pilihan kondisi OCR mengubah kinerja cabang teks pada Tobacco3482?
+\item Apakah cabang teks yang lebih kuat memberi manfaat lebih besar ketika digabung dengan citra?
+\end{enumerate}
+Label RM pada laporan akhir ini mengikuti dua pertanyaan pada presentasi terakhir. Naskah penelitian lengkap memiliki penomoran berbeda karena pertanyaan embedding BERT sebelumnya juga dicantumkan. Identitas hipotesis historis dalam naskah lengkap tidak diubah. E1--E4 pada laporan ini adalah pengelompokan eksperimen untuk menjelaskan hasil, bukan klaim praregistrasi baru.
+
+\subsection{Batas pengembangan}
+OCR dan aturan fusion dibandingkan, sedangkan FastText, CNN1D, MobileNetV2, preprocessing, split, dan struktur head dikontrol. Arsitektur yang sama tetap memiliki bobot yang dipelajari pada data masing-masing kondisi. BERT, HAN, tata letak eksplisit, dan bobot fusion adaptif tidak ditambahkan pada tahap pelaporan ini.
+
+Manfaat fusion dioperasionalkan sebagai kenaikan kinerja di atas baseline IMAGE, dilengkapi oracle. Ukuran ini menunjukkan manfaat prediksi, tetapi tidak dengan sendirinya membuktikan mekanisme ketergantungan internal jaringan pada teks.
+\clearpage
+
+\section{Data, Kondisi OCR, dan Preprocessing}
+\subsection{Dataset dan pembagian}
+Tobacco3482 memuat 3.482 dokumen dalam sepuluh kelas yang tidak seimbang. Untuk setiap seed 42, 43, dan 44, 800 dokumen pengembangan dipilih secara terstratifikasi, lalu dibagi menjadi 720 latih dan 80 validasi. Sebanyak 2.682 sisanya digunakan untuk uji. Semua model pada satu seed memakai indeks yang sama, dan prediksi uji dibandingkan berpasangan.
+
+Anggaran 800 dokumen mengadaptasi Audebert. Split acak terstratifikasi, pemisahan validasi, dan early stopping merupakan deviasi dari protokol k-fold dan epoch tetap yang dijelaskan paper. Karena itu, hasil tidak dianggap replikasi persis. Jumlah dokumen yang benar-benar memperbarui bobot adalah 720, bukan 800.
+
+\subsection{Empat kondisi keluaran OCR}
+{\tbl\begin{tabularx}{\linewidth}{@{}L{2.6cm}Y@{}}\toprule
+\textbf{Kondisi} & \textbf{Spesifikasi dan sumber}\\\midrule
+QS-OCR & Teks rilis dari TIF asli, Tesseract 4.0.0-beta.1. Dipasangkan melalui ID dokumen.\\
+Tesseract-JPG & Tesseract 5.4.0, bahasa Inggris, \texttt{--oem 1 --psm 3}, pada JPG proyek.\\
+EasyOCR & EasyOCR 1.7.2, bahasa Inggris, pada JPG proyek yang sama.\\
+PaddleOCR & PaddleOCR 3.7.0, PaddlePaddle 3.2.2, PP-OCRv5 mobile detector dan English recognizer, pada JPG proyek.\\\bottomrule
+\end{tabularx}}\par
+\sumber{\path{reports/fase2/ocr_meta.json}; dokumentasi QS-OCR proyek}
+Empat kondisi tersebut berasal dari tiga keluarga mesin. Perbandingan tiga OCR ulang mengontrol sumber JPG. Perbandingan dengan QS-OCR juga melibatkan versi dan sumber citra. Urutan baca EasyOCR dan PaddleOCR direkonstruksi secara heuristik berdasarkan posisi, sedangkan Tesseract mempertahankan urutan blok dan baris mesin.
+
+\subsection{Preprocessing}
+Untuk classifier citra, halaman dikonversi ke grayscale, diduplikasi menjadi tiga kanal, dan di-resize langsung menjadi $384\times384$ tanpa padding. Tensor piksel [0,1] dinormalisasi dengan mean ImageNet $(0{,}485,0{,}456,0{,}406)$ dan std $(0{,}229,0{,}224,0{,}225)$. Transformasi sama pada train, validasi, dan test. Tidak ada augmentasi acak. Resize ini bukan preprocessing bersama sebelum OCR.
+
+Teks ditokenisasi dengan spaCy \texttt{en\_core\_web\_sm}. Token tanda baca dan whitespace dibuang. Kapitalisasi, angka, stopword, serta salah eja dipertahankan, tanpa stemming, lemmatization, atau koreksi ejaan. Sebanyak 500 token pertama digunakan, dengan zero-padding untuk dokumen lebih pendek. FastText \texttt{cc.en.300.bin} memetakan setiap token menjadi 300 dimensi, termasuk token OOV melalui subword. Ini adalah pembentukan representasi, bukan pengukuran atau perbaikan akurasi OCR.
+\clearpage
+
+\section{Arsitektur dan Pelatihan}
+\subsection{Model unimodal}
+TEXT menggunakan FastText pretrained beku dan CNN1D empat lapis dengan 512 kanal, kernel 12, ReLU, max-pooling antar-lapis, dan max-pooling sepanjang waktu. Dropout 0,5 diikuti proyeksi menjadi fitur 128 dimensi dan classifier sepuluh logit. IMAGE menggunakan MobileNetV2 pretrained ImageNet yang di-fine-tune, global average pooling 1280 dimensi, dropout, dan classifier sepuluh logit.
+
+\subsection{Dua aturan fusion}
+CONCAT memproyeksikan fitur IMAGE dari 1280 menjadi 128, menggabungkannya dengan fitur TEXT 128 menjadi 256, lalu memakai FC $256\to256$, BatchNorm, ReLU, dropout 0,5, dan FC $256\to10$. Pola ini mengadaptasi Audebert, tetapi lebar head merupakan keputusan implementasi dan encodernya dibekukan setelah training unimodal. Proyeksi citra dan head tetap dilatih. Bobot dan statistik encoder tidak diperbarui ketika keluaran fitur dicache.
+
+LATE mengadopsi rata-rata logit Kashyap pada backbone proyek:
+\[\widehat y=\arg\max_c\left[\frac{z_{\mathrm{IMAGE}}+z_{\mathrm{TEXT}}}{2}\right]_c.\]
+Kedua model unimodal menghasilkan sepuluh logit dengan urutan kelas sama. LATE tidak menambah parameter atau training fusion. Karena encoder yang digunakan sama, perbandingan terutama mengevaluasi aturan dan head penggabungan; CONCAT tetap memiliki parameter tambahan yang tidak dimiliki LATE.
+
+\begin{center}\resizebox{\linewidth}{!}{\input{pipeline}}\end{center}
+
+\subsection{Setelan pelatihan}
+Semua model trainable memakai SGD, learning rate 0,01, momentum 0,9, dan cross-entropy. Batas epoch adalah 100 untuk TEXT, 200 untuk IMAGE, dan 200 untuk head CONCAT. Akurasi validasi memilih checkpoint terbaik; training berhenti setelah 15 epoch tanpa perbaikan. Test tidak memilih checkpoint.
+
+Batch target 40 dipecah menjadi micro-batch 8 dengan akumulasi gradien. Statistik BatchNorm tetap dihitung per micro-batch, sehingga tidak identik dengan batch 40 utuh. AMP aktif pada training CUDA. Run sumber memakai Windows, Python 3.12.10, PyTorch 2.5.1+cu121, dan RTX 3050 4 GB. Head CONCAT dilatih di CPU pada fitur cache.
+\clearpage
+
+\section{Rancangan dan Inventaris Eksperimen}
+\subsection{Faktor dan kontrol}
+Faktor pertama adalah empat kondisi OCR, faktor kedua adalah dua aturan fusion. Tiga seed digunakan untuk mengamati variasi split dan training. Satu model IMAGE per seed dipakai bersama oleh seluruh kondisi OCR. Representasi, arsitektur, preprocessing, anggaran epoch, aturan checkpoint, dan bagian data dikontrol. Hiperparameter yang sama merupakan pilihan kontrol, bukan jaminan tiap mesin menerima tuning optimalnya.
+
+\subsection{Eksperimen untuk tiap rumusan masalah}
+{\tbl\input{eksperimen}}\par
+
+E1 memisahkan pengaruh keluaran OCR dari perubahan classifier teks. E2 menyediakan baseline agar penambahan teks memiliki acuan yang jelas. E3 memperluas pengamatan dari cabang teks ke keluaran gabungan dan membandingkan dua titik fusion. E4 membaca hubungan kekuatan TEXT dan gain dari hasil E1--E3, tanpa melatih model tambahan.
+
+\subsection{Jumlah model dan evaluasi}
+{\tbl\begin{tabularx}{\linewidth}{@{}YL{3.2cm}Y@{}}\toprule
+\textbf{Komponen} & \textbf{Jumlah} & \textbf{Keterangan}\\\midrule
+TEXT & $4\times3=12$ model & Satu model per kondisi dan seed.\\
+IMAGE & 3 model & Dipakai ulang lintas kondisi OCR.\\
+Head CONCAT & $4\times3=12$ head & Dilatih di atas fitur beku.\\
+LATE & $4\times3=12$ keluaran & Perhitungan logit, tanpa training tambahan.\\
+Fusion utama & $2\times4\times3=24$ evaluasi & Dua aturan pada 12 kombinasi OCR--seed.\\\bottomrule
+\end{tabularx}}\par
+
+Jumlah evaluasi bukan jumlah sampel independen. Model dan dokumen dipakai bersama lintas kondisi, dan set uji antar-seed juga dapat beririsan. Hasil tidak digabung menjadi satu test set tiga kali lebih besar. Analisis E4 pada 12 kombinasi diperlakukan eksploratif.
+\clearpage
+
+\section{Metode Pembanding dan Protokol Evaluasi}
+\subsection{Hubungan dengan penelitian terdahulu}
+{\tbl\input{pembanding}}\par
+\sumber{Metode Audebert~\cite{audebert}, Kanchi~\cite{kanchi}, dan Kashyap~\cite{kashyap}, serta implementasi proyek}
+Metode pembanding utama diuji dalam protokol proyek. Mengadopsi rata-rata logit tidak berarti mereplikasi seluruh sistem EfficientNetB3 + BERT milik Kashyap. Demikian pula, CONCAT pada encoder beku tidak identik dengan training end-to-end Audebert. Kanchi menjadi landasan tinjauan dan pilihan representasi, bukan pembanding eksperimental yang hasilnya dihitung dalam laporan ini.
+
+Angka paper asli tidak digunakan untuk menyimpulkan kemenangan metode karena sumber data, jumlah latih, split, pretraining, dan backbone berbeda. Baseline teks serta citra proyek, CONCAT, dan LATE menyediakan perbandingan yang lebih terkendali untuk menjawab RM.
+
+\subsection{Metrik dan statistik}
+OA adalah proporsi dokumen yang diprediksi benar. Macro-F1 menghitung F1 setiap kelas kemudian merata-ratakannya dengan bobot sama. Angka dilaporkan sebagai rerata $\pm$ simpangan baku populasi tiga seed, mengikuti agregasi kode \texttt{ddof=0}. Nilai ini menggambarkan variasi tiga run, bukan interval kepercayaan. OA dan macro-F1 ditampilkan dalam persen.
+
+McNemar eksak membandingkan pasangan prediksi pada dokumen test yang sama. Koreksi Holm dilakukan per seed: enam pasangan OCR untuk perbandingan dalam satu model, dan empat kondisi OCR untuk LATE versus CONCAT. Ambang signifikansi adalah 0,05. Klaim konsisten mensyaratkan signifikan dan searah pada ketiga seed. McNemar menguji pola benar/salah prediksi, bukan langsung perbedaan macro-F1. Hasil tidak signifikan tidak membuktikan kesetaraan.
+
+\subsection{Gain dan oracle}
+\begin{align*}
+G_r&=\mathrm{OA}_r-\mathrm{OA}_{\mathrm{IMAGE}},\\
+P&=\mathrm{OA}_{\mathrm{ORACLE}}-\mathrm{OA}_{\mathrm{IMAGE}}.
+\end{align*}
+Oracle memilih prediksi benar apabila salah satu unimodal benar, dan memilih IMAGE jika keduanya salah. Karena menggunakan label uji, oracle hanya acuan analitis. Ia merupakan batas atas bagi pemilih dua prediksi unimodal tersebut, bukan batas universal semua classifier berbasis fitur. Gain dan potensi dalam laporan dinyatakan dalam poin persentase.
+\clearpage
+
+\section{Hasil E1--E3: OCR, Baseline, dan Akurasi Fusion}
+\subsection{E1: cabang teks}
+{\tbl\input{tabel/text}}\par
+\sumber{\path{reports/fase2/grid_per_seed.csv}}
+PaddleOCR menghasilkan TEXT terbaik pada rerata OA dan macro-F1. Selisih OA terhadap Tesseract-JPG sebesar 5,44 poin persentase. Perbedaan ketepatan prediksi pasangan ini signifikan setelah Holm di ketiga seed, dengan arah yang sama. Bukti tersebut menjawab RM1 untuk FastText + CNN1D pada Tobacco3482; tanpa transkripsi acuan, hasilnya tidak mengukur CER maupun akurasi pembacaan OCR.
+
+EasyOCR memiliki OOV median lebih tinggi, tetapi klasifikasi lebih baik daripada Tesseract-JPG. Karena itu, OOV saja tidak cukup menjadi dasar pemilihan OCR untuk tugas klasifikasi. Koreksi OCR atau perubahan embedding tidak diuji dalam eksperimen ini.
+
+\subsection{E2: baseline citra}
+IMAGE mencapai OA $81{,}69\pm2{,}57\%$ dan macro-F1 $78{,}80\pm3{,}41\%$. OA per seed adalah 83,15\%, 83,86\%, dan 78,08\%. Seed 44 merupakan run citra yang lebih lemah, sehingga perilaku fusion perlu dibaca per seed dan tidak hanya dari rerata.
+
+\subsection{E3: akurasi fusion}
+{\tbl\input{tabel/oa}}\par
+\sumber{\path{reports/fase2/grid_per_seed.csv}; rerata $\pm$ SD populasi, persen}
+Rerata CONCAT dan LATE pada seluruh kondisi lebih tinggi dari rerata IMAGE. Hasil OA terbaik adalah CONCAT + PaddleOCR, $86{,}74\pm0{,}14\%$, dengan gain 5,05 poin terhadap IMAGE. Tabel tidak membuktikan setiap seed mendapat kenaikan: CONCAT berada di bawah IMAGE pada QS-OCR seed 43 dan Tesseract-JPG seed 42.
+
+Perbaikan dari Tesseract-JPG ke PaddleOCR terbawa ke kedua aturan: rerata LATE naik sekitar 2,77 poin dan CONCAT sekitar 3,24 poin. Ini memperluas bukti pengaruh OCR dari TEXT ke keluaran gabungan dalam protokol proyek.
+\clearpage
+
+\section{Hasil E3: Macro-F1 dan Konsistensi Antar-Fusion}
+\subsection{Macro-F1}
+{\tbl\input{tabel/f1}}\par
+\sumber{\path{reports/fase2/grid_per_seed.csv}; rerata $\pm$ SD populasi, persen}
+Pola macro-F1 sejalan dengan OA: CONCAT + PaddleOCR menghasilkan rerata terbaik sebesar $85{,}24\pm0{,}16\%$. Baseline IMAGE sebesar $78{,}80\pm3{,}41\%$. Macro-F1 mengurangi dominasi kelas besar dalam ringkasan, tetapi tidak menggantikan kebutuhan membaca hasil setiap kelas.
+
+LATE memiliki rerata lebih tinggi pada QS-OCR dan Tesseract-JPG, sedangkan CONCAT lebih tinggi pada EasyOCR dan PaddleOCR. Selisih rerata PaddleOCR antara kedua fusion hanya sekitar 0,21 poin OA. Besar rerata ini perlu dipisahkan dari konsistensi kemenangan pada prediksi per seed.
+
+\subsection{McNemar LATE versus CONCAT}
+{\tbl\input{tabel/mcnemar}}\par
+\sumber{\path{reports/fase2/uji_h3_mcnemar_late_vs_concat.csv}}
+Nama aturan ditulis jika berbeda nyata pada seed tersebut, setelah Holm atas empat kondisi OCR. ``Tidak nyata'' berarti $p_{\mathrm{Holm}}\geq0{,}05$, bukan bukti bahwa kedua metode setara.
+
+Pada QS-OCR, LATE unggul nyata di seed 42 dan 43, sedangkan CONCAT unggul di seed 44. Pada PaddleOCR, tidak ada perbedaan nyata di seed 42, LATE unggul di seed 43, dan CONCAT unggul di seed 44. Dengan demikian, tidak terdapat bukti satu aturan yang selalu unggul signifikan dan searah di ketiga seed pada seluruh kondisi.
+
+Kekuatan baseline IMAGE berubah antar-seed. Pola kemenangan CONCAT pada seed 44 yang lebih lemah merupakan pengamatan dalam tiga run, belum bukti umum bahwa CONCAT selalu lebih tahan ketika citra lemah. Klaim robustness memerlukan desain yang secara sengaja memanipulasi kondisi modalitas dan evaluasi lebih luas.
+\clearpage
+
+\section{Hasil E4 dan Batas Interpretasi}
+\subsection{Kekuatan teks dan manfaat penggabungan}
+{\tbl\input{tabel/gain}}\par
+\sumber{Turunan \path{reports/fase2/grid_per_seed.csv}; OA TEXT dalam persen, gain dan potensi dalam poin persentase}
+Dari Tesseract-JPG ke PaddleOCR, OA TEXT dan gain kedua aturan fusion meningkat. Namun, hubungan antarkondisi tidak monoton. TEXT EasyOCR (71,55\%) lebih rendah dari QS-OCR (72,66\%), tetapi gain LATE maupun CONCAT EasyOCR lebih tinggi. Artinya, kekuatan classifier teks saja belum menjelaskan seluruh manfaat fusion. Komplementaritas kesalahan dan aturan penggabungan juga perlu dipertimbangkan.
+
+E4 merupakan pembacaan eksploratif atas kombinasi yang berbagi model serta dokumen. Laporan ini tidak menambahkan klaim kausal bahwa kenaikan OA TEXT pasti menyebabkan gain fusion meningkat, dan tidak menganggap 12 kombinasi OCR--seed sebagai 12 pengamatan independen.
+
+\subsection{Batas kesimpulan}
+\begin{enumerate}
+\item \textbf{Sumber dan versi.} QS-OCR berbeda dari OCR ulang JPG dalam sumber citra dan versi Tesseract. Pengaruh antarmesin paling terkontrol pada tiga kondisi JPG.
+\item \textbf{Satu dataset dan embedding.} Kesimpulan belum berlaku untuk BERT, HAN, data multibahasa, atau dataset lain.
+\item \textbf{Tiga seed.} Variasi run belum cukup untuk generalisasi luas, terutama pola yang dipengaruhi satu seed citra lebih lemah.
+\item \textbf{Training head.} Head CONCAT menilai fitur latih dari encoder yang juga dilatih pada dokumen tersebut. Ini bukan penggunaan label test, tetapi perilaku fitur latih dapat lebih optimistis daripada fitur di luar latih. Out-of-fold training tidak dilakukan.
+\item \textbf{Manfaat versus ketergantungan.} Gain mengukur manfaat prediksi. Uji missing modality tambahan dalam proyek menunjukkan pengganti kosong dapat keluar distribusi. Penurunan akibat pengganti tersebut tidak boleh menjadi bukti tunggal kontribusi teks.
+\item \textbf{Oracle.} Oracle menggunakan label uji dan hanya berfungsi sebagai pembanding analitis, bukan sistem untuk dokumen baru.
+\end{enumerate}
+\clearpage
+
+\input{hasil-lanjutan}
+\clearpage
+\section{Jawaban Rumusan Masalah dan Kesimpulan}
+\textbf{RM1: pilihan OCR memengaruhi kinerja cabang teks.} Pada FastText + CNN1D, rentang rerata OA mencapai 5,44 poin persentase. PaddleOCR mengungguli Tesseract-JPG secara signifikan dan searah pada tiga seed. Ini menunjukkan kegunaan keluaran OCR bagi klasifikasi, bukan akurasi transkripsinya.
+
+\textbf{RM2: teks yang lebih kuat dapat memberi manfaat fusion lebih besar, tetapi hubungannya tidak selalu searah.} Kedua aturan memiliki rerata di atas baseline IMAGE untuk seluruh kondisi. CONCAT + PaddleOCR memperoleh gain terbesar, 5,05 poin. Namun, EasyOCR memberi gain lebih besar daripada QS-OCR meskipun TEXT-nya lebih lemah. Kekuatan teks bukan penjelas tunggal manfaat gabungan, dan tidak ada pemenang fusion universal berdasarkan uji berpasangan tiga seed.
+
+\textbf{Bukti pemanfaatan modalitas.} LATE menunjukkan hubungan positif antara OA TEXT dan sensitivitas terhadap penggantian teks dalam protokol yang diuji. Pada CONCAT, perubahan hasil antara pengganti kosong dan rerata terlalu besar untuk menafsirkan satu angka penurunan sebagai kontribusi teks. Kesimpulan RM2 bertumpu pada gain, oracle, dan pembacaan sensitivitas yang mempertimbangkan jenis pengganti.
+
+\subsection{Batas lingkup akhir}
+Kedua rumusan masalah dijawab pada Tobacco3482 dengan FastText dan CNN1D. Hipotesis embedding BERT, representasi spasial teks, serta perluasan ke dataset lain menjadi arah penelitian lanjutan. Posisi metode adalah evaluasi terkontrol atas pilihan OCR dan fusion dengan backbone yang sama.
+
+\subsection{Jejak hasil}
+Angka pada tabel dibentuk dari nilai penuh CSV per seed sebelum pembulatan. Sumber utama adalah \path{reports/fase2/grid_per_seed.csv}, \path{unimodal_per_seed.csv}, dan tabel McNemar di direktori yang sama. Metode dirujuk ke \path{src/config.py}, \path{splits.py}, \path{train.py}, \path{models/}, dan \path{experiment.py}. Label E1--E4 tidak mengubah hasil maupun hipotesis historis yang telah dicatat.
+
+\input{referensi}
+\end{document}
