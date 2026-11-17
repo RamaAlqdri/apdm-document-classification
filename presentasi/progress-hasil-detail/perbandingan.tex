@@ -1,0 +1,67 @@
+\begin{frame}[t]{E5: Hasil Fusi per Kelas pada PaddleOCR}
+\relax
+{\smalltbl\input{tabel/concat-kelas}}\par
+\vspace{2mm}{\small Empat kolom hasil proyek memakai CONCAT + PaddleOCR seed 42. Kolom Audebert menampilkan F1 FUSION dari Tabel 3.}\par
+\vspace{2mm}
+Advertisement mencapai F1 91,6\%, dibanding 93\% di paper. Scientific memiliki recall terendah (45,8\%) dan F1 60,7\% pada konfigurasi proyek ini.
+\src{Laporan klasifikasi di notebooks/pipeline.ipynb dan Tabel 3 Audebert et al.}
+\end{frame}
+
+\begin{frame}[t]{E5: Pola Kesalahan pada CONCAT + PaddleOCR}
+\relax
+\begin{columns}[T,onlytextwidth]
+\column{0.55\textwidth}
+\includegraphics[height=6.9cm,width=\linewidth,keepaspectratio]{gambar/konfusi.png}
+\column{0.42\textwidth}
+\small
+Baris menunjukkan kelas sebenarnya. Diagonal menunjukkan proporsi kelas yang diprediksi benar.
+\par\vspace{3mm}
+\begin{itemize}\setlength\itemsep{2mm}
+\item Sekitar 20\% Scientific diprediksi sebagai Report dan 17\% sebagai Form.
+\item Sekitar 15\% Report diprediksi sebagai Letter.
+\item Note memiliki recall 76,1\%, dengan kesalahan tersebar ke beberapa kelas.
+\end{itemize}
+\src{Matriks ternormalisasi per baris, CONCAT + PaddleOCR, seed 42.}
+\end{columns}
+\end{frame}
+
+\begin{frame}[t]{Hasil Agregat Dibandingkan dengan Audebert}
+\relax
+{\smalltbl\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}\toprule
+\textbf{Model} & \textbf{Audebert} & \textbf{Fase 1 QS-OCR} & \textbf{Fase 2 QS-OCR} & \textbf{Fase 2 PaddleOCR}\\\midrule
+TEXT & 73,8 / 71 & 72,66 / 70,17 & 72,66 / 70,17 & 75,14 / 72,00\\
+IMAGE & 84,5 / 82 & 80,86 / 78,37 & 81,69 / 78,80 & 81,69 / 78,80\\
+FUSION / CONCAT & 87,8 / 86 & 83,42 / 81,05 & 83,16 / 82,21 & 86,74 / 85,24\\
+Oracle & 92,1 / 91 & 89,77 / 88,50 & 90,23 / 88,81 & 90,79 / 89,52\\\bottomrule
+\end{tabularx}}\par
+\vspace{2mm}{\small Setiap sel menampilkan OA / macro-F1 dalam persen.}\par
+\vspace{3mm}
+\begin{itemize}\setlength\itemsep{2mm}
+\item OA CONCAT + PaddleOCR berada 1,06 poin di bawah FUSION paper. Dengan QS-OCR, selisih OA Fase 2 adalah 4,64 poin di bawah paper.
+\item Audebert memakai 800 dokumen latih dengan protokol k-fold dan melaporkan rerata tiga run. Proyek memakai 720 latih, 80 validasi, dan 2.682 uji per seed. CONCAT Fase 2 dilatih di atas encoder beku.
+\end{itemize}
+\src{Tabel 3 Audebert et al., Tobacco3482. Hasil proyek Fase 1 dan grid\_per\_seed.csv Fase 2.}
+\end{frame}
+
+\begin{frame}[t]{F1 per Kelas pada Replikasi Fase 1 dan Audebert}
+\relax
+{\smalltbl\input{tabel/acuan-kelas}}\par
+\vspace{2mm}{\small F1 dalam persen. Kolom proyek menampilkan Fase 1 dengan QS-OCR, rerata tiga seed. Skor kelas IMAGE pada slide ini berasal dari Fase 1.}\par
+\vspace{2mm}
+Pada Resume, F1 fusi Fase 1 mencapai 80,3\%, dibanding 96\% pada paper. Pada Report, fusi Fase 1 mencapai 63,8\%, naik dari 52,7\% pada IMAGE.
+\src{reports/tabel\_utama.csv (Fase 1) dan Tabel 3 Audebert et al.}
+\end{frame}
+
+\begin{frame}[t]{Konteks Hasil Fusi pada Penelitian Rujukan}
+\relax
+{\tbl\begin{tabularx}{\linewidth}{@{}L{2.8cm}Yr@{}}\toprule
+\textbf{Penelitian} & \textbf{Model dan protokol yang dilaporkan} & \textbf{OA fusi (\%)}\\\midrule
+Audebert et al. & Fusi fitur. Tobacco3482, 800 latih, rerata tiga run. & 87,8\\\midrule
+Kanchi et al. & EfficientNet-B0 + BERT/HAN. Tobacco3482 tanpa prapelatihan RVL-CDIP. & 90,3\\\midrule
+Kashyap et al. & Fusi logit EfficientNetB3 + BERT. Latih pada RVL-CDIP, uji pada Tobacco3482. & 92,00\\\midrule
+Proyek Fase 2 & CONCAT + PaddleOCR. Tobacco3482, 720 latih dan 80 validasi per seed, rerata tiga seed. & 86,74\\\bottomrule
+\end{tabularx}}\par
+\vspace{4mm}{\small
+OA antarstudi dibaca secara deskriptif karena protokol, data latih, dan arsitektur berbeda. Kashyap melaporkan 8 kelas pada tabel per kelas. Agregat F1 mereka berbobot, sedangkan proyek melaporkan macro-F1.}
+\src{Tabel 3 Audebert et al., Tabel 1 Kanchi et al., Tabel 4 dan 5 Kashyap et al., serta hasil Fase 2 proyek.}
+\end{frame}

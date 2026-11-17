@@ -1,0 +1,15 @@
+\begin{tikzpicture}[node distance=5mm and 5mm,
+ n/.style={draw=ink!65,rounded corners=1pt,align=center,inner sep=5pt,font=\small},
+ a/.style={-{Stealth[length=1.8mm]},thick}]
+ \node[n,fill=bluewash,text width=2.7cm] (i) {Citra JPG\\Preprocessing\\MobileNetV2};
+ \node[n,fill=warm,below=9mm of i,text width=2.7cm] (t) {Kondisi OCR (4)\\Tokenisasi\\FastText + CNN1D};
+ \node[n,right=of i,text width=2.5cm] (fi) {Fitur citra 1280\\Logit citra 10};
+ \node[n,right=of t,text width=2.5cm] (ft) {Fitur teks 128\\Logit teks 10};
+ \node[n,fill=greenwash,right=10mm of fi,text width=3.5cm] (c) {\textbf{CONCAT}\\Proyeksi citra ke 128\\Gabung fitur 256\\Head FC, 10 logit};
+ \node[n,fill=greenwash,right=10mm of ft,text width=3.5cm] (l) {\textbf{LATE}\\Rata-rata logit\\$(z_i+z_t)/2$};
+ \node[n,right=8mm of c,yshift=-12mm,text width=2cm] (y) {Argmax\\10 kelas\\OA, macro-F1};
+ \draw[a](i)--(fi);\draw[a](t)--(ft);
+ \draw[a](fi)--(c);\draw[a](ft.east) to[out=30,in=-130] (c.south west);
+ \draw[a](fi.east) to[out=-30,in=130] (l.north west);\draw[a](ft)--(l);
+ \draw[a](c.east)-|(y.north);\draw[a](l.east)-|(y.south);
+\end{tikzpicture}

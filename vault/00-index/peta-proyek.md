@@ -121,6 +121,7 @@ Sejak 2026-10-22 tahap 10-12 dijalankan oleh satu notebook, `notebooks/pipeline.
 - [x] Narasi pembicara 12 slide dan jawaban cadangan → [[2026-11-10-narasi-presentasi]]
 - [x] Spesifikasi metode, E1--E4, pembanding, dan hasil fusion: presentasi 13 slide + laporan LaTeX + narasi → [[2026-11-10-metodologi-dan-eksperimen]]; sumber `presentasi/progress-eksperimen/`
 - [x] Penutup APDM: analisis per kelas, missing modality, dan kesimpulan → [[2026-11-15-penutup-apdm]]; sumber `presentasi/final-apdm/`
+- [x] Hasil detail E1–E6 dan pembanding Audebert per kelas → [[2026-11-17-presentasi-hasil-detail]]
 - [ ] **14** — Rancangan teks sebagai objek, dengan kontrol [[larson-2025-id-codes]]
 
 ## MOC lain

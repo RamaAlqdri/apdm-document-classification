@@ -1,0 +1,10 @@
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Pasangan OCR} & \textbf{Seed 42} & \textbf{Seed 43} & \textbf{Seed 44} & \textbf{Signifikan}\\\midrule
+QS-OCR / Tesseract-JPG & $<0{,}001$ & 0,043 & 0,009 & 3/3\\
+QS-OCR / EasyOCR & 0,059 & 0,136 & 0,790 & 0/3\\
+QS-OCR / PaddleOCR & 0,059 & $<0{,}001$ & 0,007 & 2/3\\
+Tesseract-JPG / EasyOCR & 0,016 & 0,575 & 0,009 & 2/3\\
+Tesseract-JPG / PaddleOCR & $<0{,}001$ & $<0{,}001$ & $<0{,}001$ & 3/3\\
+EasyOCR / PaddleOCR & $<0{,}001$ & $<0{,}001$ & 0,009 & 3/3\\
+\bottomrule\end{tabularx}

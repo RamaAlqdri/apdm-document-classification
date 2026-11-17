@@ -1,0 +1,17 @@
+\begin{frame}[t]{E1: Uji McNemar Antar-OCR}
+\relax
+{\tbl\input{tabel/ocr-test}}\par
+\vspace{2mm}{\small Nilai $p$ setelah koreksi Holm untuk enam pasangan di setiap seed. Kolom terakhir menghitung seed dengan $p<0{,}05$.}\par
+\vspace{4mm}
+Tiga pasangan berbeda signifikan dan searah di semua seed. PaddleOCR mengungguli Tesseract-JPG dan EasyOCR. QS-OCR mengungguli Tesseract-JPG.
+\src{reports/fase2/uji\_h1\_mcnemar\_antar\_ocr.csv, model TEXT.}
+\end{frame}
+
+\begin{frame}[t]{E2: Baseline Citra per Seed}
+\relax
+{\tbl\input{tabel/image}}\par
+\vspace{2mm}{\small OA dan macro-F1 dalam persen.}\par
+\vspace{4mm}
+OA MobileNetV2 pada seed 44 sebesar 78,08\%, lebih rendah daripada seed 42 dan 43. Untuk setiap seed, kenaikan akurasi fusi dihitung terhadap model IMAGE pada seed yang sama.
+\src{reports/fase2/grid\_per\_seed.csv, baris IMAGE.}
+\end{frame}

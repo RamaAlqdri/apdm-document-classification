@@ -1,0 +1,14 @@
+png/
+paket-progress.zip
+*.aux
+*.log
+*.nav
+*.out
+*.snm
+*.toc
+*.fls
+*.fdb_latexmk
+
+paket-final.zip
+
+paket-hasil-detail.zip
