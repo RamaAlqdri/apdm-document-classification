@@ -19,6 +19,13 @@ terkait:
 
 Pintu masuk vault. MOC induk.
 
+## Draf manuskrip jurnal
+
+- Draf kasar DOCX: `manuscript/draft-manuskrip-ocr-fusi.docx`.
+- Menyusun hasil Fase 2 sebagai artikel dengan 11 tabel, perbandingan Audebert,
+  analisis per kelas, dan sensitivitas penggantian modalitas.
+- Jejak penyusunan dan verifikasi: [[2026-11-20-draf-manuskrip]].
+
 ## Tujuan
 
 Mereplikasi Audebert et al. (arXiv:1907.06370): klasifikasi dokumen dengan
