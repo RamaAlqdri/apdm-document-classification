@@ -21,6 +21,13 @@ Pintu masuk vault. MOC induk.
 
 ## Draf manuskrip jurnal
 
+- Artikel LaTeX Springer Nature: `manuscript/springer/main.tex` dan PDF
+  `manuscript/springer/article.pdf`; paket Overleaf `manuscript/jurnal-springer-latex.zip`.
+- Presentasi penelitian lengkap: `presentasi/penelitian-lengkap/`, 37 slide,
+  gaya `Projek APDM.pdf`, meliputi metodologi, E1–E6, dan perbandingan Audebert.
+- Penulis tambahan: Fitra Abdurrachman Bachtiar, `fitra.bachtiar@ub.ac.id`.
+  Naskah tetap draf; deklarasi dan metadata final memerlukan peninjauan penulis.
+- Jejak penyusunan terbaru: [[2026-11-29-jurnal-dan-presentasi]].
 - Draf kasar DOCX: `manuscript/draft-manuskrip-ocr-fusi.docx`.
 - Menyusun hasil Fase 2 sebagai artikel dengan 11 tabel, perbandingan Audebert,
   analisis per kelas, dan sensitivitas penggantian modalitas.

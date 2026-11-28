@@ -1,0 +1,412 @@
+% Springer Nature official sn-jnl template, December 2024 package.
+% Target: SN Computer Science. Working manuscript; not submitted.
+\documentclass[pdflatex,sn-mathphys-num,iicol]{sn-jnl}
+\usepackage{graphicx,booktabs,multirow,amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\hypersetup{pdftitle={Effects of OCR Choice on Text-Image Fusion for Document Classification},pdfauthor={Yulian Anggreaif Rudamaga; Zalzabila Rani; Ramadhani Al-Qadri; Fitra Abdurrachman Bachtiar}}
+\raggedbottom
+\begin{document}
+\title[OCR choice and text--image fusion]{Effects of OCR Choice on Text--Image Fusion for Document Classification: An Empirical Study on Tobacco3482}
+\author[1]{\fnm{Yulian Anggreaif} \sur{Rudamaga}}
+\author[1]{\fnm{Zalzabila} \sur{Rani}}
+\author[1]{\fnm{Ramadhani} \sur{Al-Qadri}}
+\author[1]{\fnm{Fitra Abdurrachman} \sur{Bachtiar}}\email{fitra.bachtiar@ub.ac.id}
+\affil[1]{\orgdiv{Faculty of Computer Science}, \orgname{Universitas Brawijaya}, \orgaddress{\city{Malang}, \country{Indonesia}}}
+\abstract{\textbf{Purpose:} This study examines how OCR choice changes document-text classification and whether stronger text classifiers yield greater text--image fusion gains.
+\textbf{Methods:} Four OCR conditions are evaluated on Tobacco3482 with frozen FastText embeddings, CNN1D text encoders, and MobileNetV2 image encoders. Feature concatenation on separately trained frozen encoders (CONCAT) is compared with equal-weight logit averaging (LATE). Three stratified random splits use 720 training, 80 validation, and 2,682 test documents each. Class-wise results and blank-input versus training-mean modality replacements supplement aggregate metrics.
+\textbf{Results:} PaddleOCR achieves the highest text overall accuracy (OA), $75.14\pm0.43\%$, versus $69.70\pm0.47\%$ for Tesseract-JPG. Their paired correctness differs significantly on all splits after Holm correction. CONCAT with PaddleOCR obtains the highest mean fusion OA, $86.74\pm0.14\%$, and macro-F1, $85.24\pm0.16\%$, improving OA over IMAGE by 5.05 percentage points. Fusion gain is not monotonic in text accuracy, and neither fusion rule consistently wins across conditions and seeds. Replacement losses depend strongly on the substitute.
+\textbf{Conclusion:} OCR should be evaluated through downstream utility, and missing-modality losses require explicit replacement controls. Findings are limited to one corpus, three potentially overlapping test splits, and a source-image difference affecting QS-OCR.}
+\keywords{document classification, optical character recognition, multimodal fusion, modality replacement, Tobacco3482}
+\maketitle
+
+\section{Introduction}\label{sec:introduction}
+Document image classification assigns semantic categories to scanned pages by using visual appearance, textual content, or both. Page structure can distinguish forms and advertisements, whereas words can help separate visually similar letters, memoranda, and reports. These signals are complementary but are obtained through different processing paths: a visual encoder directly receives the page image, while a textual encoder receives the output of an optical character recognition (OCR) system. The choice of OCR therefore changes the input to the textual classifier before fusion takes place.
+
+Multimodal document classifiers have demonstrated improvements over unimodal baselines. Audebert et al.\ \cite{audebert2020} combined word representations with visual features, Kanchi et al.\ \cite{kanchi2022} introduced a stronger textual stream using BERT and hierarchical attention, and Kashyap et al.\ \cite{kashyap2026} investigated decision-level fusion. However, in the experimental configurations reported by these three reference studies, changing OCR conditions while retaining the same downstream encoders and data partitions was not the central comparison. This leaves a practical question for a small-data setting: how much does OCR choice matter when the classifier architecture remains fixed, and how much of that difference survives fusion?
+
+A second question concerns the interpretation of modality ablation. Replacing text by an empty input is often read as removing textual evidence. Yet a trained encoder can map that input to a nonzero representation, and a fusion classifier can respond strongly to a feature pair unlike those used in training. The resulting loss can reflect both missing document information and sensitivity to the replacement. A large loss alone is therefore insufficient to quantify the causal contribution of a modality.
+
+We study these questions on Tobacco3482 with a fixed FastText--CNN1D textual architecture and a MobileNetV2 visual architecture. Four OCR conditions are compared: released QS-OCR text, Tesseract rerun on the project JPEG images, EasyOCR, and PaddleOCR. Feature concatenation with frozen encoders (CONCAT) and equal-weight logit averaging (LATE) use the same trained unimodal models. The study addresses two research questions:
+\begin{enumerate}
+\item \textbf{RQ1:} How much does OCR condition change textual classification performance under a fixed representation and classifier?
+\item \textbf{RQ2:} Does a stronger textual classifier provide a larger benefit when combined with the visual classifier?
+\end{enumerate}
+We contribute a controlled comparison within this implementation, an analysis of fusion gain and prediction complementarity, and a replacement-based sensitivity analysis that qualifies the interpretation of modality ablation. Class-level results show where aggregate gains do and do not apply. This is an empirical study rather than a new backbone proposal, and its claims are limited to the examined corpus and protocol. In particular, task utility is not equated with transcription accuracy, and a descriptive comparison with published results is not presented as an exact reproduction.
+
+\section{Related work}\label{sec:related}
+\subsection{Text--image document classification}
+Audebert et al.\ \cite{audebert2020} established a compact multimodal framework using OCR-derived word embeddings and a visual CNN. Their Tobacco3482 results included unimodal baselines, feature fusion, class-level F1, and an oracle selector. These comparisons motivate the use of IMAGE, TEXT, and oracle references in our study. Our implementation adapts the feature-concatenation idea, but the final experiment trains only a projection and fusion head after the unimodal encoders have been fitted. This differs from their end-to-end optimization.
+
+EmmDocClassifier combines EfficientNetB0 visual features with a BERT-based hierarchical textual representation \cite{kanchi2022}. It reports 90.3\% Tobacco3482 accuracy without RVL-CDIP pretraining. Kashyap et al.\ \cite{kashyap2026} combine EfficientNetB3 and BERT predictions through logit averaging and report 92.00\% Tobacco3482 accuracy after RVL-CDIP training. We adopt the averaging rule as a comparator, not the complete architecture or training regime. These papers contextualize the study; their models are not retrained in our experiments.
+
+\subsection{OCR and textual representations}
+Tesseract is a widely used OCR engine \cite{smith2007}. Here it appears in two conditions, distinguished by version and source images, alongside EasyOCR and PaddleOCR. Thus, four OCR conditions represent three engine families. Specifying the complete extraction condition matters because input encoding, reading-order reconstruction, and engine configuration can influence the resulting token sequence.
+
+FastText uses character n-grams to form word representations and can represent out-of-vocabulary tokens \cite{bojanowski2017}. This supports encoding unusual OCR tokens but does not establish that their errors have been corrected. We keep the embedding fixed to isolate changes in downstream utility without adding a representation factor. Recent work on noise-robust multilingual embeddings also treats OCR corruption as a representation problem \cite{michail2025}; that setting motivates future extensions but is not an evaluated baseline here.
+
+\subsection{Benchmark and evaluation considerations}
+Tobacco3482 is an established document-image benchmark \cite{kumar2014}, while RVL-CDIP supports larger-scale visual pretraining \cite{harley2015}. Our evaluation uses only Tobacco3482 and does not pretrain on RVL-CDIP. This distinction matters when interpreting published accuracy. Moreover, Larson et al.\ \cite{larson2025} identify document ID codes as potential spurious cues in these benchmarks. Our input text retains digits, and we do not claim invariance to such cues. The present scope is a comparison of OCR and fusion under common partitions rather than an evaluation of archive-independent semantic generalization.
+
+\section{Materials and methods}\label{sec:methods}
+\subsection{Dataset and partitions}
+Tobacco3482 contains 3,482 documents in ten classes. Class counts are 230 Advertisement, 599 Email, 431 Form, 567 Letter, 620 Memo, 188 News, 201 Note, 266 Report, 120 Resume, and 260 Scientific. We use the JPEG release on Kaggle \cite{kaggletobacco}. QS-OCR text is paired by document identity from the QuickSign release \cite{qsocr}. Other OCR conditions are generated from the same project JPEG images.
+
+For each seed in $\{42,43,44\}$, a stratified random draw selects 800 development documents. A second stratified split allocates 720 to training and 80 to validation; the remaining 2,682 documents form the test set. All models and OCR conditions within a seed share the same indices. One IMAGE model is shared across OCR conditions in that seed. Test sets across seeds may overlap and are not pooled into a larger independent test set.
+
+This partitioning adapts the 800-document budget in Audebert et al., rather than replicating their split. Their paper describes $k$-fold cross-validation with 800 training documents and averages three runs, without fully specifying fold identities in the examined account. It also mentions a small validation set for manual hyperparameter tuning. We therefore do not claim that their work used no validation. The explicit 720/80 division, random seeds, and validation-based early stopping below are implementation choices in our study, not settings attributed to Audebert. Document groups and archive sources are not separated by the split.
+
+\subsection{OCR conditions and preprocessing}
+\begin{table*}[t]
+\caption{Four extraction conditions and their provenance.}\label{tab:ocr}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lll}
+\toprule
+Condition & Source & Configuration\\
+\midrule
+QS-OCR & Original TIFF & Released Tesseract 4.0.0-beta.1 text\\
+Tesseract-JPG & Project JPEG & Tesseract 5.4.0; English; OEM 1; PSM 3\\
+EasyOCR & Project JPEG & EasyOCR 1.7.2; English\\
+PaddleOCR & Project JPEG & PaddleOCR 3.7.0; PP-OCRv5 mobile models\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Four conditions represent three engine families. QS-OCR comparisons also change source images and engine version.\end{minipage}
+\end{table*}
+QS-OCR consists of Tesseract 4.0.0-beta.1 outputs from original TIFF images. Tesseract-JPG uses Tesseract 5.4.0.20240606 with English and \texttt{--oem 1 --psm 3}. EasyOCR 1.7.2 and PaddleOCR 3.7.0 process the same JPEG files as Tesseract-JPG. PaddleOCR uses PaddlePaddle 3.2.2 with \texttt{PP-OCRv5\_mobile\_det} and \texttt{en\_PP-OCRv5\_mobile\_rec}, without orientation or unwarping modules. EasyOCR and PaddleOCR outputs are ordered using a geometric line heuristic assuming a single column. Its effect is not isolated in a separate experiment.
+
+OCR engines receive the JPEG images without a common 384-pixel resize. That resize belongs to the visual classifier path: grayscale pages are duplicated into three channels, warped to $384\times384$ without padding, converted to $[0,1]$ tensors, and normalized using ImageNet means $(0.485,0.456,0.406)$ and standard deviations $(0.229,0.224,0.225)$. Training, validation, and test transformations are identical, with no random augmentation.
+
+Text is tokenized with spaCy \texttt{en\_core\_web\_sm}. Punctuation and whitespace tokens are removed. Case, digits, stopwords, and misspellings remain; stemming, lemmatization, and spelling correction are not applied. We retain the first 500 tokens and zero-pad shorter sequences. Frozen pretrained \texttt{cc.en.300.bin} FastText vectors produce a $300\times500$ input to the textual encoder. No reference transcription is available, so character and word error rates are not measured.
+
+\subsection{Unimodal encoders and fusion}
+The TEXT encoder is a four-layer CNN1D with 512 channels per layer, kernel width 12, ReLU, and stride-2 max-pooling between convolutional layers. Adaptive max-pooling over time is followed by dropout 0.5 and a fully connected projection from 512 to 128 features. A final classifier outputs ten logits. IMAGE fine-tunes an ImageNet-pretrained MobileNetV2 \cite{sandler2018}; global average pooling produces 1,280 features, followed by dropout and a ten-class linear classifier.
+
+For CONCAT, the fitted encoders are frozen and evaluated to cache features. A trainable linear projection maps image features from 1,280 to 128 dimensions. These are concatenated with the 128-dimensional text features. The head applies a $256\rightarrow256$ fully connected layer, BatchNorm, ReLU, dropout 0.5, and a $256\rightarrow10$ classifier. This is feature-level, or intermediate, fusion. Head width and optimization are project choices, and this frozen-encoder setup is not identical to the Audebert network. Head-training features come from documents used to fit the encoders; no out-of-fold feature generation is performed.
+
+LATE averages unimodal logits in the same class order:
+\begin{equation}
+\hat y=\mathop{\arg\max}_{c}\frac{z_{\mathrm I,c}+z_{\mathrm T,c}}{2}.
+\label{eq:late}
+\end{equation}
+There is no additional fusion training, temperature calibration, or condition-specific weighting. Logit averaging is not probability averaging, and score-scale differences can affect decisions. Both fusion methods use the same fitted unimodal models, although CONCAT has additional learned capacity. Figure~\ref{fig:pipeline} summarizes the shared pipeline.
+
+\begin{figure*}[t]
+\centering
+\begin{tikzpicture}[font=\small,box/.style={draw,rounded corners=2pt,align=center,minimum height=1.05cm,text width=2.55cm},>=Latex,node distance=0.7cm]
+\node[box] (i) {JPEG page\\Visual preprocessing};
+\node[box,right=of i] (ie) {MobileNetV2\\1,280 features; 10 logits};
+\node[box,below=1.1cm of i] (t) {OCR condition\\Tokenization; FastText};
+\node[box,right=of t] (te) {CNN1D\\128 features; 10 logits};
+\node[box,right=1.1cm of ie] (cat) {CONCAT\\Projection + fusion head};
+\node[box,right=1.1cm of te] (late) {LATE\\Equal-weight logit average};
+\node[box,right=0.8cm of cat,yshift=-1.05cm,text width=1.7cm] (out) {Ten classes\\OA; macro-F1};
+\draw[->] (i)--(ie);\draw[->] (t)--(te);
+\draw[->] (ie)--(cat);\draw[->] (te.east)--++(0.35,0)|-(cat.south west);
+\draw[->] (te)--(late);\draw[->] (ie.east)--++(0.7,0)|-(late.north west);
+\draw[->] (cat.east)-|(out.north);\draw[->] (late.east)-|(out.south);
+\end{tikzpicture}
+\caption{Two fusion rules on the same separately trained unimodal encoders. Encoder parameters are frozen during CONCAT head fitting. LATE uses logits without additional training.}\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Training and experiment organization}
+Trainable models use SGD with learning rate 0.01, momentum 0.9, and cross-entropy. Maximum budgets are 100 epochs for TEXT and 200 for IMAGE and CONCAT heads. Validation OA selects the checkpoint, and training stops after 15 epochs without strict improvement. Test predictions do not select checkpoints. Hyperparameters are held constant rather than independently optimized for each OCR condition.
+
+The source execution uses Windows, Python 3.12.10, PyTorch 2.5.1+cu121, and an RTX 3050 with 4 GB VRAM. CUDA training uses mixed precision and a target batch of 40 implemented as micro-batches of eight with five-step gradient accumulation. BatchNorm still sees eight samples, not a full batch of 40. CONCAT heads use cached features on CPU. Actual TEXT training runs for 29--47 epochs; IMAGE runs for 26--37, with selected checkpoints at epochs 22, 20, and 11 for seeds 42, 43, and 44. Thus, matching maximum budgets does not match the reported fixed-epoch training in the reference paper.
+
+Experiments E1--E6 are reporting groups. E1 compares 12 TEXT fits across four OCR conditions and three seeds. E2 establishes three IMAGE baselines. E3 fits 12 CONCAT heads and evaluates 12 LATE combinations. E4 analyzes gain and oracle complementarity without additional fitting. E5 examines class-level results. E6 evaluates replacements and a diagnostic head refit. These labels organize the evidence and do not constitute a new preregistration.
+
+\subsection{Metrics and paired comparisons}
+Overall accuracy (OA) is the fraction of correctly classified test documents. Macro-F1 gives each of the ten classes equal weight. We report the mean and population standard deviation across the three seeds ($\mathrm{ddof}=0$), consistent with the stored aggregation. This standard deviation describes three runs; it is not a confidence interval. Performance is expressed in percent, while differences are percentage points (pp).
+
+Exact McNemar tests compare correctness on the same test documents \cite{mcnemar1947}. Holm adjustment \cite{holm1979} is applied within each seed and comparison family: six OCR pairs within each model and four OCR conditions for LATE versus CONCAT. The significance level is 0.05. A difference is described as consistent when significant in the same direction in all three seeds. These tests concern paired correctness, not macro-F1, and nonsignificance is not equivalence.
+
+For fusion rule $r$, gain is
+\begin{equation}
+G_r=\mathrm{OA}_r-\mathrm{OA}_{\mathrm{IMAGE}}.
+\end{equation}
+The oracle selects a correct unimodal prediction whenever either classifier is correct, otherwise choosing IMAGE. Its potential relative to IMAGE is $P=\mathrm{OA}_{\mathrm{oracle}}-\mathrm{OA}_{\mathrm{IMAGE}}$. Because it uses test labels, the oracle is an analytical selector reference, not a deployable model or a universal bound on feature-based classification.
+
+\subsection{Modality replacement analysis}
+We keep trained weights fixed and replace one modality while retaining the other document input. The blank text input is a zero $300\times500$ tensor, and the blank image is a zero tensor in normalized image space. Encoder outputs for these inputs need not be zero. CONCAT receives the resulting blank-input feature; LATE receives the resulting logit vector. The alternative replacement is the mean training feature for CONCAT or mean training logit for LATE. For text features, for example,
+\begin{equation}
+\bar{\boldsymbol f}_{\mathrm T}=\frac{1}{720}\sum_{j\in\mathcal D_{\mathrm{train}}}\boldsymbol f_{\mathrm T}(j).
+\end{equation}
+This same vector replaces text features for every test document in the corresponding OCR--seed condition. It is neither a class weight nor an average of test results. Means use training data only.
+
+Replacement results are compared with the surviving unimodal baseline: IMAGE when text is replaced, and TEXT when the image is replaced. We also refit the CONCAT head after excluding training documents whose text features match the blank-input representation, retaining the encoders. This tests a specific explanation for a subsequent Note prediction bias; it does not remove such documents from encoder training. Replacement means do not guarantee in-distribution joint feature pairs, so the analysis is treated as sensitivity evidence rather than causal attribution.
+
+\section{Results}\label{sec:results}
+\subsection{E1: OCR outputs and text classification}
+Median word counts are similar across OCR conditions: 160, 161, 157, and 162 for QS-OCR, Tesseract-JPG, EasyOCR, and PaddleOCR, respectively. Median OOV ratios are 5.48\%, 5.73\%, 13.56\%, and 5.41\%. The proportions of pages without alphabetic words under the exploratory indicator are 1.06\%, 0.60\%, 0.17\%, and 0.06\%. That indicator is distinct from a fully empty preprocessed token sequence. Extraction times are not used to rank efficiency because the engines ran on different CPU/GPU configurations.
+
+\begin{table*}[t]
+\caption{Main performance and OA gain above IMAGE.}\label{tab:main}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrr}
+\toprule
+OCR condition & Model & OA (\%) & Macro-F1 (\%) & Gain (pp)\\
+\midrule
+Shared & IMAGE & 81.69 $\pm$ 2.57 & 78.80 $\pm$ 3.41 & Reference\\
+QS-OCR & TEXT & 72.66 $\pm$ 0.59 & 70.17 $\pm$ 0.53 & --\\
+QS-OCR & LATE & 84.56 $\pm$ 2.21 & 83.20 $\pm$ 2.32 & 2.87\\
+QS-OCR & CONCAT & 83.16 $\pm$ 1.19 & 82.21 $\pm$ 1.19 & 1.47\\
+Tesseract-JPG & TEXT & 69.70 $\pm$ 0.47 & 65.47 $\pm$ 0.83 & --\\
+Tesseract-JPG & LATE & 83.76 $\pm$ 1.74 & 81.95 $\pm$ 1.74 & 2.06\\
+Tesseract-JPG & CONCAT & 83.49 $\pm$ 1.02 & 82.38 $\pm$ 0.83 & 1.80\\
+EasyOCR & TEXT & 71.55 $\pm$ 0.61 & 68.62 $\pm$ 0.95 & --\\
+EasyOCR & LATE & 85.38 $\pm$ 1.58 & 83.64 $\pm$ 1.67 & 3.69\\
+EasyOCR & CONCAT & 85.67 $\pm$ 0.34 & 84.41 $\pm$ 0.15 & 3.98\\
+PaddleOCR & TEXT & 75.14 $\pm$ 0.43 & 72.00 $\pm$ 0.57 & --\\
+PaddleOCR & LATE & 86.53 $\pm$ 1.22 & 84.81 $\pm$ 1.42 & 4.83\\
+PaddleOCR & CONCAT & 86.74 $\pm$ 0.14 & 85.24 $\pm$ 0.16 & 5.05\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Mean $\pm$ population SD of three seeds. IMAGE is shared across OCR conditions. Gains are computed before rounding.\end{minipage}
+\end{table*}
+PaddleOCR gives the highest TEXT OA, $75.14\pm0.43\%$, and macro-F1, $72.00\pm0.57\%$. The OA difference from Tesseract-JPG is 5.44 pp. EasyOCR has a higher median OOV ratio than Tesseract-JPG but better mean classification. Hence, OOV is not sufficient to rank downstream utility. The result answers RQ1 for this representation and corpus, not for transcription fidelity in general.
+
+\begin{table*}[t]
+\caption{Holm-adjusted exact McNemar results for TEXT OCR pairs.}\label{tab:mcnemar}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+Pair & Seed 42 & Seed 43 & Seed 44 & Significant\\
+\midrule
+QS-OCR / Tesseract-JPG & $<0.001$ & 0.043 & 0.009 & 3/3\\
+QS-OCR / EasyOCR & 0.059 & 0.136 & 0.790 & 0/3\\
+QS-OCR / PaddleOCR & 0.059 & $<0.001$ & 0.007 & 2/3\\
+Tesseract-JPG / EasyOCR & 0.016 & 0.575 & 0.009 & 2/3\\
+Tesseract-JPG / PaddleOCR & $<0.001$ & $<0.001$ & $<0.001$ & 3/3\\
+EasyOCR / PaddleOCR & $<0.001$ & $<0.001$ & 0.009 & 3/3\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Six comparisons are adjusted separately within each seed. Significance uses $p<0.05$; it tests paired correctness, not macro-F1.\end{minipage}
+\end{table*}
+PaddleOCR outperforms Tesseract-JPG and EasyOCR significantly on all seeds after Holm adjustment. QS-OCR also consistently exceeds Tesseract-JPG. PaddleOCR versus QS-OCR is significant on seeds 43 and 44 but not seed 42. QS-OCR versus EasyOCR is nonsignificant on all three. Thus, the evidence supports an OCR-condition effect without establishing a distinct performance tier for every pair.
+
+\subsection{E2--E3: visual baseline and fusion}
+IMAGE reaches $81.69\pm2.57\%$ OA and $78.80\pm3.41\%$ macro-F1. Its seed-wise OAs are 83.15\%, 83.86\%, and 78.08\%, respectively. The weaker seed-44 visual result motivates reading paired fusion results rather than treating all runs as having equal baseline strength.
+
+Every condition has mean LATE and CONCAT OA above IMAGE (Table~\ref{tab:main}). CONCAT--PaddleOCR gives the highest mean OA, $86.74\pm0.14\%$, and macro-F1, $85.24\pm0.16\%$. Its OA gain is 5.05 pp. Nevertheless, CONCAT falls below IMAGE in two individual combinations: QS-OCR seed 43 and Tesseract-JPG seed 42. Mean gains do not imply improvement in every run.
+
+\begin{table*}[t]
+\caption{Seed-wise LATE / CONCAT OA (percent).}\label{tab:fusionseed}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrr}
+\toprule
+OCR condition & Seed 42 & Seed 43 & Seed 44\\
+\midrule
+QS-OCR & 86.09 / 84.75$^{*}$ & 86.17 / 81.88$^{*}$ & 81.43 / 82.85$^{*}$\\
+Tesseract-JPG & 83.78 / 82.66 & 85.87 / 84.94 & 81.62 / 82.89\\
+EasyOCR & 86.13 / 85.72 & 86.84 / 86.06 & 83.18 / 85.23$^{*}$\\
+PaddleOCR & 86.65 / 86.58 & 87.96 / 86.73$^{*}$ & 84.97 / 86.91$^{*}$\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize $^{*}$Significant paired difference after Holm correction over four OCR conditions within a seed.\end{minipage}
+\end{table*}
+No fusion rule wins significantly in the same direction across all conditions and seeds. With QS-OCR, LATE wins on seeds 42 and 43 while CONCAT wins on seed 44. Tesseract-JPG shows no significant differences. EasyOCR favors CONCAT significantly only on seed 44. PaddleOCR is nonsignificant on seed 42, favors LATE on seed 43, and CONCAT on seed 44. The highest individual PaddleOCR fusion OA is LATE seed 43 (87.96\%), whereas the highest mean belongs to CONCAT. These are different summaries and should not be conflated.
+
+\subsection{E4: text strength and fusion gain}
+\begin{table*}[t]
+\caption{Text performance, fusion gain, and oracle potential.}\label{tab:gain}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+OCR condition & TEXT OA (\%) & LATE gain & CONCAT gain & Oracle OA (\%) & Potential\\
+\midrule
+QS-OCR & 72.66 & 2.87 & 1.47 & 90.23 & 8.54\\
+Tesseract-JPG & 69.70 & 2.06 & 1.80 & 89.50 & 7.81\\
+EasyOCR & 71.55 & 3.69 & 3.98 & 89.72 & 8.03\\
+PaddleOCR & 75.14 & 4.83 & 5.05 & 90.79 & 9.10\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Means over three seeds. Gain and potential are percentage points above IMAGE. The oracle uses test labels.\end{minipage}
+\end{table*}
+From Tesseract-JPG to PaddleOCR, stronger TEXT performance accompanies larger gains for both rules. However, the relation is not monotonic. EasyOCR TEXT has lower mean OA than QS-OCR (71.55\% versus 72.66\%) but higher LATE and CONCAT gain. Standalone textual accuracy is therefore not a complete explanation of fusion benefit. Error complementarity and the combining rule also matter.
+
+PaddleOCR oracle OA is 90.79\%, corresponding to 9.10 pp potential above IMAGE. CONCAT remains approximately 4.05 pp below that selector reference. This gap indicates correct unimodal predictions not fully recovered by the evaluated fusion, not a guaranteed improvement achievable by another model. Across-condition associations are exploratory because the 12 OCR--seed combinations share models and documents.
+
+\subsection{E5: class-level behavior}
+\begin{table*}[t]
+\caption{Class-wise TEXT F1 and descriptive Audebert reference (percent).}\label{tab:classtext}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Class & QS-OCR & Tesseract-JPG & EasyOCR & PaddleOCR & Audebert TEXT\\
+\midrule
+Advertisement & 53.68 & 44.52 & 53.65 & 62.18 & 60\\
+Email & 95.33 & 95.03 & 95.18 & 95.16 & 96\\
+Form & 71.75 & 68.71 & 69.42 & 74.73 & 76\\
+Letter & 67.06 & 66.94 & 66.94 & 74.49 & 71\\
+Memo & 75.80 & 73.68 & 76.13 & 80.28 & 79\\
+News & 70.92 & 59.61 & 65.89 & 68.24 & 67\\
+Note & 62.06 & 56.45 & 60.36 & 52.86 & 62\\
+Report & 49.49 & 46.03 & 50.67 & 54.58 & 43\\
+Resume & 96.87 & 94.56 & 95.39 & 97.33 & 97\\
+Scientific & 58.74 & 49.13 & 52.54 & 60.13 & 57\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Project columns are three-seed means. Audebert values retain the precision of Table 3 in \cite{audebert2020}; protocols differ. Form and Note PaddleOCR values are 74.73 and 52.86, respectively.\end{minipage}
+\end{table*}
+PaddleOCR yields the highest mean TEXT F1 in seven classes. Advertisement is especially sensitive, ranging from 44.52\% for Tesseract-JPG to 62.18\% for PaddleOCR, a 17.66 pp difference. Email and Resume are consistently high. However, PaddleOCR Note F1 is 52.86\%, below QS-OCR (62.06\%), Tesseract-JPG (56.45\%), and EasyOCR (60.36\%). An aggregate winner does not improve every class, and class-specific priorities may change the preferred OCR condition. We do not conduct class-wise F1 significance tests.
+
+\begin{table*}[t]
+\caption{CONCAT--PaddleOCR seed-42 class report and descriptive reference.}\label{tab:classfusion}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrr}
+\toprule
+Class & Precision (\%) & Recall (\%) & F1 (\%) & Support & Audebert F1 (\%)\\
+\midrule
+Advertisement & 88.4 & 94.9 & 91.6 & 177 & 93\\
+Email & 98.0 & 96.7 & 97.4 & 461 & 98\\
+Form & 80.1 & 93.4 & 86.2 & 332 & 88\\
+Letter & 81.8 & 88.6 & 85.1 & 437 & 86\\
+Memo & 90.5 & 88.1 & 89.3 & 478 & 90\\
+News & 91.9 & 93.8 & 92.8 & 145 & 90\\
+Note & 90.1 & 76.1 & 82.5 & 155 & 85\\
+Report & 65.5 & 75.5 & 70.2 & 204 & 71\\
+Resume & 93.8 & 97.8 & 95.7 & 92 & 96\\
+Scientific & 90.2 & 45.8 & 60.7 & 201 & 68\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Project values are one saved run, not three-seed means, and follow its rounded classification report. The final column is Audebert FUSION Table 3 \cite{audebert2020}.\end{minipage}
+\end{table*}
+The complete saved precision/recall report for CONCAT--PaddleOCR is from seed 42 (Table~\ref{tab:classfusion}). It is not selected as the best run and is not a three-seed mean: its OA is 86.58\%, compared with 86.73\% and 86.91\% on seeds 43 and 44. Scientific has precision 90.2\% but recall 45.8\%, producing F1 60.7\%; many Scientific documents are missed. Report F1 is also comparatively low at 70.2\%. These descriptive examples locate errors hidden by aggregate OA. Full per-class precision/recall across all fusion runs has not been reconstructed from rounded confusion matrices.
+
+\subsection{E6: sensitivity to replacement choice}
+\begin{table*}[t]
+\caption{Replacement OA minus the surviving unimodal baseline (pp).}\label{tab:replacement}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{llrrrr}
+\toprule
+OCR condition & Replaced & CONCAT blank & CONCAT mean & LATE blank & LATE mean\\
+\midrule
+QS-OCR & Text & -56.30 & -10.80 & -2.20 & -13.22\\
+QS-OCR & Image & -11.15 & -0.45 & -26.78 & -2.85\\
+Tesseract-JPG & Text & -59.10 & -13.01 & -0.83 & -12.88\\
+Tesseract-JPG & Image & -13.46 & 0.61 & -27.11 & -3.58\\
+EasyOCR & Text & -13.71 & -2.57 & -0.09 & -7.57\\
+EasyOCR & Image & -20.18 & -1.72 & -33.68 & -4.03\\
+PaddleOCR & Text & -30.08 & -2.70 & -0.26 & -7.44\\
+PaddleOCR & Image & -21.60 & -1.42 & -34.85 & -4.24\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Three-seed means. Text replacement is compared with IMAGE; image replacement with TEXT. Blank denotes encoder output for a blank input; mean denotes training features or logits.\end{minipage}
+\end{table*}
+With blank text, CONCAT lies 56.30 pp below IMAGE for QS-OCR and 59.10 pp below for Tesseract-JPG. Mean-feature replacement reduces these gaps to 10.80 and 13.01 pp. For PaddleOCR, the gap changes from 30.08 to 2.70 pp; the corresponding absolute mean OAs are approximately 51.62\% and 78.99\%, against IMAGE at 81.69\%. Such a large dependence on the substitute prevents interpreting the original blank-input loss as the amount of textual contribution.
+
+LATE behaves differently: blank-text logits keep results relatively near IMAGE, while mean training text logits reduce OA by approximately 7--13 pp. A fixed logit vector can introduce class preferences without document-specific evidence. When the image is replaced, mean features or logits bring both rules closer to TEXT than blank-input replacements. The remaining gaps are at most 4.24 pp below TEXT across the condition means, with CONCAT--Tesseract-JPG 0.61 pp above TEXT. Mean replacement is therefore a useful sensitivity check, not a universally neutral substitute.
+
+\begin{table*}[t]
+\caption{Mean Note prediction share under text replacement (percent).}\label{tab:note}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrr}
+\toprule
+OCR condition & Intact & Blank & Refitted head + blank & Mean\\
+\midrule
+QS-OCR & 7.49 & 72.69 & 48.27 & 7.18\\
+Tesseract-JPG & 6.70 & 75.58 & 81.67 & 8.39\\
+EasyOCR & 6.08 & 19.24 & 19.24 & 4.28\\
+PaddleOCR & 5.67 & 31.98 & 31.98 & 5.88\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize Refitted heads exclude blank-text examples from head training only. The actual Note share is 5.78\% in each test split.\end{minipage}
+\end{table*}
+Blank-text replacements also shift the predicted class distribution. The mean Note prediction share reaches 72.69\% for CONCAT--QS-OCR and 75.58\% for CONCAT--Tesseract-JPG, compared with an actual test proportion of 5.78\%. Refitting the head without blank-text training examples reduces that share for QS-OCR but increases it for Tesseract-JPG. EasyOCR and PaddleOCR are unchanged because no corresponding empty sequences are removed. This does not support the explanation that the bias arises solely from empty-text examples used to fit the head. Its precise mechanism remains unresolved.
+
+\subsection{Context against reference studies}
+\begin{table*}[t]
+\caption{Descriptive Tobacco3482 context; published systems are not reevaluated.}\label{tab:literature}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrl}
+\toprule
+Study & TEXT OA & IMAGE OA & Fusion OA & Training context\\
+\midrule
+Audebert et al.\ \cite{audebert2020} & 73.8 & 84.5 & 87.8 & 800 training; end-to-end\\
+Kanchi et al.\ \cite{kanchi2022} & -- & 86.0 & 90.3 & No RVL-CDIP pretraining\\
+Kashyap et al.\ \cite{kashyap2026} & 90.28 & 89.05 & 92.00 & RVL-CDIP training\\
+This study & 75.14 & 81.69 & 86.74 & 720 training; frozen encoders\\
+\bottomrule
+\end{tabular}
+\par\vspace{3pt}\begin{minipage}{0.97\textwidth}\footnotesize OA in percent; project TEXT and fusion use PaddleOCR. Differences in backbone, split, training, and source data preclude direct ranking of methods.\end{minipage}
+\end{table*}
+Table~\ref{tab:literature} is a descriptive literature comparison. CONCAT--PaddleOCR is 1.06 pp below Audebert's reported fusion OA of 87.8\%, even though its TEXT mean is higher than the reported 73.8\%. Our QS-OCR CONCAT mean is 83.16\%, 4.64 pp below that fusion result. Differences in partitioning, effective training size, checkpoint selection, image source, framework, and encoder optimization prevent attributing these gaps to one factor. Higher accuracies in Kanchi and Kashyap further involve different representations and training regimes. No direct superiority claim is made against these published systems.
+
+\section{Discussion}\label{sec:discussion}
+\subsection{Answers to the research questions}
+For RQ1, the strongest controlled evidence comes from the three engines rerun on the same JPEG images. PaddleOCR consistently improves paired TEXT correctness over Tesseract-JPG and EasyOCR under the fixed classifier. QS-OCR comparisons also change image source and engine version, so they cannot isolate engine effects. Our conclusions concern the complete OCR condition and its downstream utility.
+
+For RQ2, PaddleOCR combines the strongest TEXT mean with the largest fusion gain, but the QS-OCR/EasyOCR ordering provides a counterexample to a universal monotonic relation. The study supports evaluating text and fusion together rather than selecting OCR solely by standalone TEXT accuracy or OOV. Gain demonstrates a predictive benefit; it does not establish which internal features causally drive the head.
+
+CONCAT learns a projection and classifier on frozen representations, whereas LATE adds no trainable fusion parameters. Their comparison controls the encoder outputs but not fusion capacity. CONCAT's small three-run standard deviation with PaddleOCR should not be interpreted as broad stability across all possible partitions. Conversely, LATE's significant wins in some runs do not establish universal robustness. Calibrated or learned-weight averaging could change the comparison and remains untested.
+
+\subsection{What replacement experiments establish}
+The switch metaphor is useful for explaining the information conditions: both modalities provide document evidence, only the image does, or only the text does. Computationally, however, the two-stream network is still present during replacement. It processes a fixed substitute in one stream. The measured change consequently includes how the trained network handles that substitute. The comparison with mean representations reveals this dependence but does not remove it.
+
+We therefore prioritize intact-input gains against unimodal baselines, supported by oracle complementarity, and use replacement experiments to qualify interpretation. The Note diagnosis rules out one simple explanation as sufficient but does not locate the source of the bias. Additional attribution or intervention studies would be required before describing a missing-modality loss as a numerical contribution of text or image.
+
+\subsection{Limitations and future work}
+The dataset is small and limited to one archive-derived domain. Three random splits do not establish generalization across archives, languages, or scan conditions. An 80-document validation set changes OA by 1.25 pp per document, making checkpoint selection sensitive to small changes. Seed selection changes both the partition and stochastic training, so their effects are not separated. Test sets overlap across seeds, and the best mean configuration is identified from the reported results rather than confirmed on a new held-out corpus.
+
+Other limitations arise from extraction and representation. There is no transcription ground truth, the first-500-token limit discards later content, and the single-column ordering heuristic may be inappropriate for some pages. Retained ID codes could provide spurious cues. QS-OCR mixes TIFF provenance with an older engine version. Results do not establish that one OCR has lower transcription error, nor that a contextual embedding would preserve the same ranking.
+
+The CONCAT head sees in-sample encoder features, not out-of-fold representations. Batch accumulation does not reproduce full-batch BatchNorm statistics. Early stopping results in much shorter actual training than the maximum budgets. These differences restrict comparisons with Audebert. BERT, hierarchical attention, explicit layout modeling, cross-attention, and gated fusion are outside the evaluated model set. A full fusion class-level mean across seeds would strengthen class-specific conclusions beyond the available seed-42 report.
+
+Future work should first strengthen protocol evidence: generate out-of-fold fusion features, assess checkpoint sensitivity with a larger validation design, and confirm results across more partitions or another corpus. A manually transcribed subset could connect OCR errors to downstream errors. Representation and layout extensions can then be assessed as separate experimental factors. None of these proposed results is included in the present findings.
+
+\section{Conclusion}\label{sec:conclusion}
+OCR condition changes document-text classification under a fixed FastText--CNN1D architecture. PaddleOCR achieves $75.14\pm0.43\%$ TEXT OA, exceeding Tesseract-JPG by 5.44 pp with consistent paired significance across three seeds. CONCAT--PaddleOCR yields the highest mean intact-input fusion OA, $86.74\pm0.14\%$, and macro-F1, $85.24\pm0.16\%$, with a 5.05 pp gain over IMAGE. However, standalone TEXT accuracy does not fully order fusion gains, and no fusion rule is consistently superior across all examined conditions and seeds. Replacement-based losses depend strongly on the substitute, so they should not be interpreted as modality contributions in isolation. These conclusions support task-based OCR selection and explicit reporting of fusion and ablation protocols within the limitations of a single-corpus empirical study.
+
+\section*{Statements and declarations}
+\textbf{Data availability.} Tobacco3482 JPEG images and QS-OCR text are available from the third-party sources cited in this article. Configuration, code, notebooks, and aggregate results are retained in the project repository. A public archival repository and checkpoint release have not yet been established for this draft; public availability of those artifacts is not asserted.
+
+\textbf{Funding and competing interests.} Funding information and competing-interest declarations have not yet been confirmed by all authors. These statements require author confirmation before submission; no absence of funding or competing interests is asserted on their behalf.
+
+\textbf{Author contributions.} Individual CRediT roles, final author order, and corresponding-author designation remain to be confirmed by the authors before submission.
+
+\textbf{Ethics.} The study uses an existing public archival corpus and does not recruit participants. Data use and redistribution remain subject to source terms. No institutional ethics approval or exemption is claimed without author confirmation.
+
+\textbf{AI assistance.} AI tools assisted manuscript organization, English drafting, and document preparation from existing project materials. Reported metrics were taken from saved experiment outputs and deterministic aggregations. The draft requires author review and responsibility for its final content.
+
+\backmatter
+\bibliography{references}
+
+\onecolumn
+\appendix
+\section{Per-seed aggregate results}\label{app:seeds}
+\begin{table}[ht]
+\caption{Complete per-seed OA (percent) for the main configurations.}\label{tab:seeds}
+\centering\small
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{lrrrrrr}
+\toprule
+OCR condition & Seed & TEXT & IMAGE & LATE & CONCAT & Oracle\\
+\midrule
+QS-OCR & 42 & 73.45 & 83.15 & 86.09 & 84.75 & 90.98\\
+QS-OCR & 43 & 72.48 & 83.86 & 86.17 & 81.88 & 91.28\\
+QS-OCR & 44 & 72.04 & 78.08 & 81.43 & 82.85 & 88.44\\
+Tesseract-JPG & 42 & 69.13 & 83.15 & 83.78 & 82.66 & 89.78\\
+Tesseract-JPG & 43 & 70.28 & 83.86 & 85.87 & 84.94 & 90.38\\
+Tesseract-JPG & 44 & 69.69 & 78.08 & 81.62 & 82.89 & 88.33\\
+EasyOCR & 42 & 71.55 & 83.15 & 86.13 & 85.72 & 90.42\\
+EasyOCR & 43 & 70.81 & 83.86 & 86.84 & 86.06 & 90.31\\
+EasyOCR & 44 & 72.30 & 78.08 & 83.18 & 85.23 & 88.44\\
+PaddleOCR & 42 & 74.98 & 83.15 & 86.65 & 86.58 & 91.54\\
+PaddleOCR & 43 & 75.73 & 83.86 & 87.96 & 86.73 & 91.54\\
+PaddleOCR & 44 & 74.72 & 78.08 & 84.97 & 86.91 & 89.30\\
+\bottomrule
+\end{tabular}
+\end{table}
+Table~\ref{tab:seeds} preserves the seed-wise evidence behind the aggregate comparisons. Repeated IMAGE values identify a shared visual model within each seed, not additional fits. These test results are not independent observations across rows.
+
+\end{document}

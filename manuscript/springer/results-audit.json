@@ -1,0 +1,26 @@
+{
+  "source": "reports/fase2/grid_per_seed.csv",
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "ddof": 0,
+  "tables": [
+    "OCR",
+    "MAIN",
+    "MCNEMAR",
+    "FUSION_SEED",
+    "GAIN",
+    "CLASS_TEXT",
+    "CLASS_FUSION",
+    "REPLACEMENT",
+    "NOTE",
+    "LITERATURE",
+    "SEED"
+  ],
+  "best_concat_oa": 0.8673875217499378,
+  "image_oa": 0.8169276659209546,
+  "paddle_blank_text_oa": 0.5161570966940094,
+  "paddle_mean_text_oa": 0.7899577429778772
+}

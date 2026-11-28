@@ -1,0 +1,1596 @@
+[
+  {
+    "title": "Pengaruh Mesin OCR terhadap\nPemanfaatan Modalitas Teks pada\nKlasifikasi Dokumen Multimodal",
+    "lead": "Hasil penelitian lengkap • Tobacco3482 • E1–E6",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": null,
+    "take": "",
+    "note": "Selamat pagi, Bapak dan Ibu. Kami menyampaikan hasil penelitian klasifikasi dokumen multimodal dari latar belakang, penelitian acuan, metodologi, hingga evaluasi E1 sampai E6. Fokus aktual penelitian ini adalah kondisi OCR dan aturan fusion; embedding FastText dipertahankan pada seluruh eksperimen.",
+    "source": "",
+    "kind": "cover",
+    "size": 24
+  },
+  {
+    "title": "Latar belakang dan masalah",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": [
+      "Citra halaman membawa pola tata letak, bentuk, dan elemen grafis.",
+      "Teks hasil OCR membawa isi dokumen, tetapi dapat mengandung kesalahan dan kata yang hilang.",
+      "Keuntungan multimodal perlu dibaca terhadap baseline citra dan teks pada data yang sama."
+    ],
+    "take": "Pertanyaan utama: apakah OCR yang lebih berguna bagi TEXT juga memberi manfaat fusion lebih besar?",
+    "note": "Klasifikasi dokumen dapat memanfaatkan citra halaman dan isi teks hasil OCR. Keduanya dapat saling melengkapi, tetapi kualitas masukan teks bergantung pada proses OCR. Karena itu, kami memeriksa pengaruh OCR pada classifier teks dan manfaatnya setelah digabungkan dengan citra.",
+    "source": "Audebert et al. (2020), DOI 10.1007/978-3-030-43823-4_35.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Tiga penelitian acuan",
+    "lead": "",
+    "rows": [
+      [
+        "Audebert (2020)",
+        "Tesseract; FastText + CNN; MobileNet",
+        "Fitur, end-to-end",
+        "Dasar backbone, baseline, dan oracle"
+      ],
+      [
+        "Kanchi (2022)",
+        "Tesseract 4; BERT + HAN; EfficientNetB0",
+        "Gabungan fitur",
+        "Konteks representasi teks dan data kecil"
+      ],
+      [
+        "Kashyap (2026)",
+        "OCR komersial; BERT; EfficientNetB3",
+        "Rata-rata logit",
+        "Dasar aturan LATE"
+      ]
+    ],
+    "headers": [
+      "Penelitian",
+      "Teks dan citra",
+      "Fusion",
+      "Peran dalam proyek"
+    ],
+    "widths": [
+      230,
+      470,
+      230,
+      350
+    ],
+    "bullets": null,
+    "take": "Arsitektur paper Kanchi dan Kashyap tidak direimplementasikan sebagai baseline penuh.",
+    "note": "Audebert menjadi dasar komponen teks, citra, serta evaluasi oracle. Kanchi memperkuat jalur teks dengan BERT dan HAN, sedangkan Kashyap menggunakan penggabungan keputusan melalui rata-rata logit. Dalam proyek ini kami mengadaptasi komponen dan aturan yang relevan, bukan mengklaim mereplikasi ketiga sistem secara penuh.",
+    "source": "Audebert: 10.1007/978-3-030-43823-4_35; Kanchi: 10.3390/app12031457; Kashyap: 10.1155/int/4241437.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Gap dan posisi pengembangan",
+    "lead": "",
+    "rows": [
+      [
+        "Pilihan OCR",
+        "Pergantian OCR pada classifier dan split sama bukan perbandingan utama.",
+        "Empat kondisi OCR pada FastText + CNN1D yang sama."
+      ],
+      [
+        "Aturan fusion",
+        "Backbone dan protokol antar-paper berbeda.",
+        "CONCAT dan LATE memakai encoder unimodal yang sama."
+      ],
+      [
+        "Interpretasi ablasi",
+        "Penurunan input kosong belum menjelaskan seluruh mekanisme.",
+        "Bandingkan pengganti kosong dan rerata fitur/logit latih."
+      ]
+    ],
+    "headers": [
+      "Aspek",
+      "Batas pada tiga acuan yang ditinjau",
+      "Pengembangan proyek"
+    ],
+    "widths": [
+      220,
+      530,
+      530
+    ],
+    "bullets": null,
+    "take": "Kontribusi berupa evaluasi empiris; gap dibatasi pada acuan yang ditinjau, bukan seluruh literatur.",
+    "note": "Gap yang kami gunakan adalah ruang evaluasi terhadap tiga penelitian acuan. Kami mempertahankan backbone dan pembagian data agar perbedaan OCR serta aturan penggabungan dapat dibaca lebih jelas. Analisis penggantian modalitas kemudian digunakan untuk membatasi interpretasi, bukan untuk mengklaim besarnya kontribusi kausal teks.",
+    "source": "Sintesis metode pada references/ dan src/experiment.py.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Rumusan masalah dan batas lingkup",
+    "lead": "",
+    "rows": [
+      [
+        "RM1",
+        "Seberapa besar kondisi OCR mengubah kinerja cabang teks?",
+        "E1: TEXT; E5: F1 per kelas."
+      ],
+      [
+        "RM2",
+        "Apakah teks yang lebih kuat memberikan manfaat lebih besar saat digabung dengan citra?",
+        "E2–E4: baseline, fusion, gain; E6: sensitivitas."
+      ]
+    ],
+    "headers": [
+      "RM",
+      "Pertanyaan",
+      "Bukti"
+    ],
+    "widths": [
+      110,
+      650,
+      520
+    ],
+    "bullets": [
+      "Dataset: Tobacco3482 saja; tanpa pretraining RVL-CDIP.",
+      "Embedding tetap FastText; BERT dan tata letak eksplisit belum diuji."
+    ],
+    "take": "Dua rumusan masalah aktual; pengaruh jenis embedding tidak diklaim telah diuji.",
+    "note": "Pelaporan akhir berfokus pada dua rumusan masalah yang telah memiliki hasil eksperimen. Pertama tentang perubahan kinerja teks akibat OCR, kedua tentang manfaat teks pada fusion. Rencana lama mengenai perbandingan embedding tidak dimasukkan sebagai hasil karena BERT belum dijalankan.",
+    "source": "src/config.py; laporan akhir proyek.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Dataset Tobacco3482",
+    "lead": "3.482 dokumen • 10 kelas • citra JPEG dan teks OCR dipasangkan melalui ID",
+    "rows": [
+      [
+        "Advertisement",
+        230,
+        "News",
+        188
+      ],
+      [
+        "Email",
+        599,
+        "Note",
+        201
+      ],
+      [
+        "Form",
+        431,
+        "Report",
+        266
+      ],
+      [
+        "Letter",
+        567,
+        "Resume",
+        120
+      ],
+      [
+        "Memo",
+        620,
+        "Scientific",
+        260
+      ]
+    ],
+    "headers": [
+      "Kelas",
+      "Jumlah",
+      "Kelas",
+      "Jumlah"
+    ],
+    "widths": [
+      440,
+      200,
+      440,
+      200
+    ],
+    "bullets": null,
+    "take": "Kelas terbesar Memo: 620; terkecil Resume: 120. Macro-F1 diperlukan bersama OA.",
+    "note": "Tobacco3482 berisi sepuluh jenis dokumen dengan jumlah kelas yang tidak seimbang. Memo merupakan kelas terbesar dan Resume terkecil. Kami memasangkan citra dan teks berdasarkan identitas dokumen, kemudian menggunakan OA dan macro-F1 agar kinerja keseluruhan serta keseimbangan antarkelas sama-sama terlihat.",
+    "source": "reports/fase2/eda_pembagian_data.csv; Kumar et al. (2014); Kaggle patrickaudriaz/tobacco3482jpg.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Empat kondisi OCR",
+    "lead": "",
+    "rows": [
+      [
+        "QS-OCR",
+        "Tesseract 4.0.0-beta.1; teks rilis QuickSign",
+        "TIF asli"
+      ],
+      [
+        "Tesseract-JPG",
+        "Tesseract 5.4.0; Inggris; OEM 1; PSM 3",
+        "JPEG proyek"
+      ],
+      [
+        "EasyOCR",
+        "EasyOCR 1.7.2; Inggris",
+        "JPEG proyek"
+      ],
+      [
+        "PaddleOCR",
+        "PaddleOCR 3.7.0; PP-OCRv5 mobile detector/recognizer",
+        "JPEG proyek"
+      ]
+    ],
+    "headers": [
+      "Kondisi",
+      "Mesin dan konfigurasi",
+      "Sumber"
+    ],
+    "widths": [
+      240,
+      790,
+      250
+    ],
+    "bullets": null,
+    "take": "Empat kondisi berasal dari tiga keluarga mesin. QS-OCR juga berbeda versi dan sumber citra.",
+    "note": "QS-OCR adalah dataset keluaran Tesseract yang sudah dirilis dari TIF asli. Tiga kondisi lainnya dijalankan ulang pada JPEG yang sama. Karena itu, perbandingan ketiga OCR ulang lebih terkendali dari sisi sumber citra; perbandingan QS-OCR juga mencakup perubahan versi dan format sumber.",
+    "source": "reports/fase2/ocr_meta.json; https://github.com/QuickSign/ocrized-text-dataset.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Pembagian data dan keadilan perbandingan",
+    "lead": "",
+    "rows": [
+      [
+        "Anggaran data",
+        "800 dokumen latih; sisanya uji",
+        "800 pengembangan: 720 latih + 80 validasi"
+      ],
+      [
+        "Pengulangan",
+        "Disebut k-fold; rerata tiga run",
+        "Tiga random split terstratifikasi: 42/43/44"
+      ],
+      [
+        "Validation",
+        "Disebut kecil untuk tuning; rincian tidak lengkap",
+        "10% dari 800; untuk checkpoint dan early stopping"
+      ],
+      [
+        "Data uji",
+        "2.682 dokumen",
+        "2.682 per seed; dapat beririsan antar-seed"
+      ]
+    ],
+    "headers": [
+      "Aspek",
+      "Audebert",
+      "Proyek"
+    ],
+    "widths": [
+      260,
+      510,
+      510
+    ],
+    "bullets": null,
+    "take": "Semua metode dalam satu seed memakai indeks yang sama; split proyek bukan replikasi identik Audebert.",
+    "note": "Kami mengadaptasi anggaran data Audebert, tetapi membaginya menjadi 720 latih dan 80 validasi. Nilai seed dipilih proyek untuk reproduktibilitas, bukan seed resmi paper. Audebert menyebut validasi kecil untuk tuning, sehingga kami tidak menyatakan bahwa mereka tidak memakai validasi. Perbedaan pembagian dan early stopping tetap membatasi perbandingan langsung.",
+    "source": "src/splits.py; Audebert section 4.1–4.2 dan catatan kaki validasi.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Preprocessing citra dan teks",
+    "lead": "",
+    "rows": [
+      [
+        "Masukan",
+        "JPEG halaman",
+        "Teks OCR sesuai ID"
+      ],
+      [
+        "Transformasi",
+        "Grayscale → 3 kanal → resize 384 × 384",
+        "spaCy; buang tanda baca dan whitespace"
+      ],
+      [
+        "Penyetaraan",
+        "Tensor [0,1]; normalisasi ImageNet",
+        "500 token pertama; zero-padding"
+      ],
+      [
+        "Representasi",
+        "MobileNetV2 pretrained ImageNet",
+        "FastText pretrained 300 dimensi, beku"
+      ],
+      [
+        "Dipertahankan",
+        "Transformasi sama; tanpa augmentasi acak",
+        "Case, angka, stopword, dan salah eja"
+      ]
+    ],
+    "headers": [
+      "Tahap",
+      "Citra",
+      "Teks"
+    ],
+    "widths": [
+      240,
+      510,
+      530
+    ],
+    "bullets": null,
+    "take": "Resize 384 × 384 adalah langkah classifier citra, bukan resize bersama sebelum OCR.",
+    "note": "Pada jalur citra, halaman disiapkan untuk MobileNetV2 dengan resize dan normalisasi. Pada jalur teks, kami membersihkan token tanda baca dan whitespace tanpa memperbaiki ejaan. Urutan dibatasi ke 500 token lalu dipetakan menjadi embedding FastText. Kedua jalur preprocessing ini perlu dibedakan dari proses OCR.",
+    "source": "src/datasets.py; src/text_features.py; src/config.py.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Encoder unimodal",
+    "lead": "",
+    "rows": [
+      [
+        "Masukan",
+        "300 dimensi × 500 token",
+        "3 × 384 × 384 piksel"
+      ],
+      [
+        "Backbone",
+        "CNN1D 4 lapis; 512 kanal; kernel 12",
+        "MobileNetV2"
+      ],
+      [
+        "Pooling",
+        "Max-pool antar-lapis; max-pool sepanjang waktu",
+        "Global average pooling"
+      ],
+      [
+        "Fitur akhir",
+        "128 dimensi",
+        "1.280 dimensi"
+      ],
+      [
+        "Keluaran",
+        "10 logit kelas",
+        "10 logit kelas"
+      ]
+    ],
+    "headers": [
+      "Komponen",
+      "TEXT",
+      "IMAGE"
+    ],
+    "widths": [
+      250,
+      570,
+      460
+    ],
+    "bullets": null,
+    "take": "Satu IMAGE per seed dipakai bersama; TEXT dilatih untuk tiap kondisi OCR.",
+    "note": "Cabang teks mempelajari pola dari urutan embedding menggunakan empat lapis CNN1D dan menghasilkan fitur 128 dimensi. Cabang citra menggunakan MobileNetV2 dan menghasilkan 1.280 fitur. Kedua model juga memiliki classifier sepuluh kelas yang menyediakan logit untuk LATE.",
+    "source": "src/models/text_models.py; src/models/image_model.py.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Pipeline dan dua metode fusion",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": null,
+    "take": "CONCAT menggabungkan fitur; LATE menggabungkan logit. Encoder sumbernya sama.",
+    "note": "Model unimodal dilatih terlebih dahulu dan checkpoint terbaiknya dipakai untuk menghasilkan fitur serta logit. CONCAT mempelajari penggabungan fitur di atas encoder beku. LATE langsung merata-ratakan logit kedua classifier. Prediksi akhirnya diambil dari kelas dengan skor terbesar.",
+    "source": "src/models/fusion.py: ConcatHead; src/experiment.py: late_fusion.",
+    "kind": "pipeline",
+    "size": 24
+  },
+  {
+    "title": "Struktur head CONCAT",
+    "lead": "",
+    "rows": [
+      [
+        "1. Proyeksi citra",
+        "1.280 → 128, parameter dilatih"
+      ],
+      [
+        "2. Penggabungan",
+        "128 citra + 128 teks → 256 fitur"
+      ],
+      [
+        "3. Hidden layer",
+        "FC 256 → 256; BatchNorm; ReLU; dropout 0,5"
+      ],
+      [
+        "4. Klasifikasi",
+        "FC 256 → 10 logit"
+      ],
+      [
+        "5. Encoder",
+        "Bobot dan statistik encoder dibekukan"
+      ]
+    ],
+    "headers": [
+      "Urutan",
+      "Dimensi dan operasi"
+    ],
+    "widths": [
+      300,
+      980
+    ],
+    "bullets": null,
+    "take": "Adaptasi intermediate fusion Audebert; lebar head dan pelatihan beku merupakan keputusan proyek.",
+    "note": "Head CONCAT menerima dua representasi yang sudah dihasilkan encoder terlatih. Hanya proyeksi citra dan head yang diperbarui. Dengan demikian, metode ini berbeda dari fusion end-to-end Audebert. Fitur latih head berasal dari dokumen yang juga melatih encoder, sehingga belum menggunakan fitur out-of-fold.",
+    "source": "src/models/fusion.py: ConcatHead; src/experiment.py: train_concat_head.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Pelatihan dan jumlah epoch",
+    "lead": "",
+    "rows": [
+      [
+        "TEXT",
+        "100 epoch",
+        "29–47 epoch pada 12 run"
+      ],
+      [
+        "IMAGE",
+        "200 epoch",
+        "26 / 35 / 37 epoch pada tiga run"
+      ],
+      [
+        "Head CONCAT",
+        "200 epoch",
+        "Checkpoint OA validasi; encoder beku"
+      ],
+      [
+        "LATE",
+        "Tanpa training",
+        "Rata-rata logit, bobot 0,5 : 0,5"
+      ],
+      [
+        "Early stopping",
+        "Patience 15",
+        "Berhenti setelah 15 epoch tanpa perbaikan"
+      ]
+    ],
+    "headers": [
+      "Komponen",
+      "Maksimum",
+      "Aktual / aturan"
+    ],
+    "widths": [
+      330,
+      260,
+      690
+    ],
+    "bullets": [
+      "SGD: lr 0,01; momentum 0,9; cross-entropy.",
+      "Target batch 40; micro-batch 8. BatchNorm tetap melihat 8 sampel."
+    ],
+    "take": "Batas epoch mengikuti acuan; training aktual lebih pendek karena early stopping.",
+    "note": "Batas maksimum TEXT adalah 100 epoch dan IMAGE serta head CONCAT 200 epoch. Namun, early stopping dengan patience 15 membuat model berhenti lebih awal. Checkpoint yang digunakan adalah yang memiliki OA validasi tertinggi. Batas maksimum yang sama dengan paper tidak berarti anggaran training aktualnya sama.",
+    "source": "src/config.py; reports/fase2/unimodal_per_seed.csv.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "Rancangan eksperimen E1–E6",
+    "lead": "",
+    "rows": [
+      [
+        "E1",
+        "Empat OCR pada classifier TEXT sama",
+        "Perubahan kegunaan teks bagi klasifikasi"
+      ],
+      [
+        "E2",
+        "Tiga baseline IMAGE",
+        "Acuan gain pada seed yang sama"
+      ],
+      [
+        "E3",
+        "CONCAT dan LATE",
+        "Kinerja dan konsistensi aturan fusion"
+      ],
+      [
+        "E4",
+        "TEXT, gain, dan oracle",
+        "Hubungan kekuatan teks dengan manfaat fusion"
+      ],
+      [
+        "E5",
+        "Hasil per kelas",
+        "Kelas yang terbantu dan masih sulit"
+      ],
+      [
+        "E6",
+        "Pengganti modalitas dan diagnosis Note",
+        "Sensitivitas serta batas interpretasi ablasi"
+      ]
+    ],
+    "headers": [
+      "ID",
+      "Yang diuji",
+      "Kesimpulan yang dicari"
+    ],
+    "widths": [
+      110,
+      580,
+      590
+    ],
+    "bullets": null,
+    "take": "12 TEXT + 3 IMAGE + 12 head CONCAT; 12 keluaran LATE tanpa training tambahan.",
+    "note": "E1 sampai E6 adalah pengelompokan pelaporan hasil. E1 menguji OCR, E2 menyediakan baseline citra, dan E3 membandingkan fusion. E4 membaca manfaat gabungan, E5 memperinci kelas, sedangkan E6 menguji respons terhadap penggantian input. Jumlah konfigurasi bukan jumlah pengamatan independen karena model dan dokumen dipakai bersama.",
+    "source": "notebooks/pipeline.ipynb; reports/fase2/.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Metrik dan cara membaca hasil",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": [
+      "OA: proporsi seluruh dokumen yang diprediksi benar.",
+      "Macro-F1: rata-rata F1 sepuluh kelas dengan bobot yang sama.",
+      "75,14 ± 0,43%: rerata OA 75,14%; SD populasi tiga run 0,43 poin, bukan interval kepercayaan.",
+      "McNemar eksak + Holm: membandingkan pola benar/salah pada dokumen uji yang sama.",
+      "Gain dan selisih dinyatakan dalam poin persentase; test antar-seed tidak digabung."
+    ],
+    "take": "Tidak signifikan tidak berarti setara. Perbandingan F1 per kelas di sini bersifat deskriptif.",
+    "note": "OA memberikan ukuran ketepatan keseluruhan dan macro-F1 menyeimbangkan peran sepuluh kelas. Simbol plus minus menunjukkan variasi tiga run, bukan ketidakpastian populasi yang sudah dihitung sebagai interval kepercayaan. McNemar menguji ketepatan berpasangan dengan koreksi Holm di dalam keluarga perbandingan per seed.",
+    "source": "src/experiment.py; McNemar (1947), DOI 10.1007/BF02295996; Holm (1979).",
+    "kind": "normal",
+    "size": 26
+  },
+  {
+    "title": "E1: Pengaruh OCR pada cabang teks",
+    "lead": "",
+    "rows": [
+      [
+        "QS-OCR",
+        "73,45",
+        "72,48",
+        "72,04",
+        "72,66 ± 0,59",
+        "70,17 ± 0,53"
+      ],
+      [
+        "Tesseract-JPG",
+        "69,13",
+        "70,28",
+        "69,69",
+        "69,70 ± 0,47",
+        "65,47 ± 0,83"
+      ],
+      [
+        "EasyOCR",
+        "71,55",
+        "70,81",
+        "72,30",
+        "71,55 ± 0,61",
+        "68,62 ± 0,95"
+      ],
+      [
+        "PaddleOCR",
+        "74,98",
+        "75,73",
+        "74,72",
+        "75,14 ± 0,43",
+        "72,00 ± 0,57"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "OA 42",
+      "OA 43",
+      "OA 44",
+      "OA rerata ± SD",
+      "Macro-F1 ± SD"
+    ],
+    "widths": [
+      240,
+      140,
+      140,
+      140,
+      310,
+      310
+    ],
+    "bullets": null,
+    "take": "PaddleOCR tertinggi; rentang OA terhadap Tesseract-JPG mencapai 5,44 poin.",
+    "note": "Pada arsitektur yang sama, PaddleOCR menghasilkan rerata OA TEXT 75,14 persen, sedangkan Tesseract-JPG 69,70 persen. Rentang 5,44 poin menunjukkan bahwa kondisi OCR memengaruhi hasil klasifikasi hilir. Ini bukan pengukuran akurasi transkripsi karena tidak ada transkripsi acuan.",
+    "source": "reports/fase2/grid_per_seed.csv.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "E1: Konsistensi perbedaan antar-OCR",
+    "lead": "",
+    "rows": [
+      [
+        "QS-OCR / Tesseract-JPG",
+        "<0,001",
+        "0,043",
+        "0,009",
+        "3/3"
+      ],
+      [
+        "QS-OCR / EasyOCR",
+        "0,059",
+        "0,136",
+        "0,790",
+        "0/3"
+      ],
+      [
+        "QS-OCR / PaddleOCR",
+        "0,059",
+        "<0,001",
+        "0,007",
+        "2/3"
+      ],
+      [
+        "Tesseract-JPG / EasyOCR",
+        "0,016",
+        "0,575",
+        "0,009",
+        "2/3"
+      ],
+      [
+        "Tesseract-JPG / PaddleOCR",
+        "<0,001",
+        "<0,001",
+        "<0,001",
+        "3/3"
+      ],
+      [
+        "EasyOCR / PaddleOCR",
+        "<0,001",
+        "<0,001",
+        "0,009",
+        "3/3"
+      ]
+    ],
+    "headers": [
+      "Pasangan",
+      "p Holm 42",
+      "p Holm 43",
+      "p Holm 44",
+      "Signifikan"
+    ],
+    "widths": [
+      580,
+      170,
+      170,
+      170,
+      190
+    ],
+    "bullets": null,
+    "take": "Paddle > Tesseract, Paddle > EasyOCR, dan QS-OCR > Tesseract signifikan searah pada 3/3 seed.",
+    "note": "Koreksi Holm diterapkan pada enam pasangan OCR di setiap seed. Tiga pasangan memberikan perbedaan signifikan yang searah pada seluruh seed. QS-OCR terhadap EasyOCR tidak signifikan di ketiga seed, sehingga kita tidak dapat menyatakan pemisahan tegas semua kondisi hanya dari urutan rerata.",
+    "source": "reports/fase2/uji_h1_mcnemar_antar_ocr.csv; model TEXT.",
+    "kind": "normal",
+    "size": 22
+  },
+  {
+    "title": "E2: Baseline citra per seed",
+    "lead": "",
+    "rows": [
+      [
+        "42",
+        "83,15",
+        "81,19"
+      ],
+      [
+        "43",
+        "83,86",
+        "81,24"
+      ],
+      [
+        "44",
+        "78,08",
+        "73,97"
+      ],
+      [
+        "Rerata ± SD",
+        "81,69 ± 2,57",
+        "78,80 ± 3,41"
+      ]
+    ],
+    "headers": [
+      "Seed",
+      "OA IMAGE (%)",
+      "Macro-F1 IMAGE (%)"
+    ],
+    "widths": [
+      340,
+      470,
+      470
+    ],
+    "bullets": null,
+    "take": "Seed 44 memiliki IMAGE lebih lemah. Gain fusion selalu dihitung terhadap IMAGE pada seed yang sama.",
+    "note": "IMAGE menghasilkan rerata OA 81,69 persen, tetapi seed 44 lebih rendah daripada dua seed lain. Perubahan kekuatan visual ini perlu dipertimbangkan ketika membandingkan aturan fusion. Kami tidak melatih ulang IMAGE untuk setiap OCR; model yang sama digunakan bersama dalam satu seed.",
+    "source": "reports/fase2/unimodal_per_seed.csv.",
+    "kind": "normal",
+    "size": 25
+  },
+  {
+    "title": "E3: Akurasi penggabungan",
+    "lead": "IMAGE: 81,69 ± 2,57% • rerata ± SD tiga seed",
+    "rows": [
+      [
+        "QS-OCR",
+        "72,66 ± 0,59",
+        "84,56 ± 2,21",
+        "83,16 ± 1,19",
+        "90,23 ± 1,27"
+      ],
+      [
+        "Tesseract-JPG",
+        "69,70 ± 0,47",
+        "83,76 ± 1,74",
+        "83,49 ± 1,02",
+        "89,50 ± 0,86"
+      ],
+      [
+        "EasyOCR",
+        "71,55 ± 0,61",
+        "85,38 ± 1,58",
+        "85,67 ± 0,34",
+        "89,72 ± 0,91"
+      ],
+      [
+        "PaddleOCR",
+        "75,14 ± 0,43",
+        "86,53 ± 1,22",
+        "86,74 ± 0,14",
+        "90,79 ± 1,05"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "TEXT",
+      "LATE",
+      "CONCAT",
+      "ORACLE"
+    ],
+    "widths": [
+      260,
+      255,
+      255,
+      255,
+      255
+    ],
+    "bullets": null,
+    "take": "CONCAT + PaddleOCR: 86,74 ± 0,14%; gain 5,05 poin terhadap IMAGE.",
+    "note": "Kedua aturan memiliki rerata di atas IMAGE pada seluruh kondisi OCR. CONCAT dengan PaddleOCR menghasilkan rerata tertinggi. Oracle hanya menjadi pembanding analitis karena memerlukan label uji; hasilnya bukan sistem yang dapat langsung digunakan pada dokumen baru.",
+    "source": "reports/fase2/grid_per_seed.csv.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "E3: Macro-F1 penggabungan",
+    "lead": "IMAGE: 78,80 ± 3,41% • rerata ± SD tiga seed",
+    "rows": [
+      [
+        "QS-OCR",
+        "70,17 ± 0,53",
+        "83,20 ± 2,32",
+        "82,21 ± 1,19",
+        "88,81 ± 1,40"
+      ],
+      [
+        "Tesseract-JPG",
+        "65,47 ± 0,83",
+        "81,95 ± 1,74",
+        "82,38 ± 0,83",
+        "87,74 ± 0,68"
+      ],
+      [
+        "EasyOCR",
+        "68,62 ± 0,95",
+        "83,64 ± 1,67",
+        "84,41 ± 0,15",
+        "87,99 ± 0,96"
+      ],
+      [
+        "PaddleOCR",
+        "72,00 ± 0,57",
+        "84,81 ± 1,42",
+        "85,24 ± 0,16",
+        "89,52 ± 0,94"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "TEXT",
+      "LATE",
+      "CONCAT",
+      "ORACLE"
+    ],
+    "widths": [
+      260,
+      255,
+      255,
+      255,
+      255
+    ],
+    "bullets": null,
+    "take": "CONCAT + PaddleOCR: 85,24 ± 0,16%; IMAGE: 78,80 ± 3,41%.",
+    "note": "Macro-F1 memberikan bobot yang sama pada semua kelas. CONCAT PaddleOCR kembali memperoleh rerata tertinggi, tetapi keunggulan atas metode lain tetap perlu dilihat bersama pengujian berpasangan. Rerata F1 yang tinggi juga belum menjamin semua kelas membaik.",
+    "source": "reports/fase2/grid_per_seed.csv.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "E3: LATE dan CONCAT per seed",
+    "lead": "Setiap sel: OA LATE / OA CONCAT (%) • * p Holm < 0,05",
+    "rows": [
+      [
+        "QS-OCR",
+        "86,09 / 84,75*",
+        "86,17 / 81,88*",
+        "81,43 / 82,85*"
+      ],
+      [
+        "Tesseract-JPG",
+        "83,78 / 82,66",
+        "85,87 / 84,94",
+        "81,62 / 82,89"
+      ],
+      [
+        "EasyOCR",
+        "86,13 / 85,72",
+        "86,84 / 86,06",
+        "83,18 / 85,23*"
+      ],
+      [
+        "PaddleOCR",
+        "86,65 / 86,58",
+        "87,96 / 86,73*",
+        "84,97 / 86,91*"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "Seed 42",
+      "Seed 43",
+      "Seed 44"
+    ],
+    "widths": [
+      300,
+      327,
+      327,
+      326
+    ],
+    "bullets": null,
+    "take": "Tidak ada pemenang signifikan yang konsisten. OA tertinggi satu run berbeda dari rerata tertinggi.",
+    "note": "Pada PaddleOCR, LATE unggul signifikan di seed 43 dan CONCAT unggul signifikan di seed 44. Seed 44 memang merupakan run CONCAT PaddleOCR terbaik, tetapi nilai tertinggi seluruh fusion PaddleOCR berasal dari LATE seed 43. Kita perlu membedakan pilihan konfigurasi berdasarkan rerata dengan contoh hasil satu run.",
+    "source": "reports/fase2/uji_h3_mcnemar_late_vs_concat.csv.",
+    "kind": "normal",
+    "size": 25
+  },
+  {
+    "title": "E4: Kekuatan teks dan manfaat fusion",
+    "lead": "",
+    "rows": [
+      [
+        "QS-OCR",
+        "72,66",
+        "2,87",
+        "1,47",
+        "8,54"
+      ],
+      [
+        "Tesseract-JPG",
+        "69,70",
+        "2,06",
+        "1,80",
+        "7,81"
+      ],
+      [
+        "EasyOCR",
+        "71,55",
+        "3,69",
+        "3,98",
+        "8,03"
+      ],
+      [
+        "PaddleOCR",
+        "75,14",
+        "4,83",
+        "5,05",
+        "9,10"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "OA TEXT (%)",
+      "Gain LATE",
+      "Gain CONCAT",
+      "Potensi oracle"
+    ],
+    "widths": [
+      260,
+      255,
+      255,
+      255,
+      255
+    ],
+    "bullets": null,
+    "take": "TEXT EasyOCR < QS-OCR, tetapi gain fusion EasyOCR lebih besar. Hubungannya tidak monoton.",
+    "note": "Gain adalah OA fusion dikurangi IMAGE dan potensi adalah OA oracle dikurangi IMAGE. PaddleOCR memberikan gain terbesar, tetapi EasyOCR menunjukkan bahwa teks yang lebih akurat secara mandiri tidak selalu menghasilkan manfaat gabungan lebih besar. Pola kesalahan yang melengkapi citra juga perlu dipertimbangkan.",
+    "source": "Turunan presisi penuh reports/fase2/grid_per_seed.csv; gain/potensi dalam pp.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "E5: F1 cabang teks per kelas",
+    "lead": "Rerata tiga seed • semua nilai dalam persen",
+    "rows": [
+      [
+        "Advertisement",
+        "53,68",
+        "44,52",
+        "53,65",
+        "62,18",
+        60
+      ],
+      [
+        "Email",
+        "95,33",
+        "95,03",
+        "95,18",
+        "95,16",
+        96
+      ],
+      [
+        "Form",
+        "71,75",
+        "68,71",
+        "69,42",
+        "74,73",
+        76
+      ],
+      [
+        "Letter",
+        "67,06",
+        "66,94",
+        "66,94",
+        "74,49",
+        71
+      ],
+      [
+        "Memo",
+        "75,80",
+        "73,68",
+        "76,13",
+        "80,28",
+        79
+      ],
+      [
+        "News",
+        "70,92",
+        "59,61",
+        "65,89",
+        "68,24",
+        67
+      ],
+      [
+        "Note",
+        "62,06",
+        "56,45",
+        "60,36",
+        "52,86",
+        62
+      ],
+      [
+        "Report",
+        "49,49",
+        "46,03",
+        "50,67",
+        "54,58",
+        43
+      ],
+      [
+        "Resume",
+        "96,87",
+        "94,56",
+        "95,39",
+        "97,33",
+        97
+      ],
+      [
+        "Scientific",
+        "58,74",
+        "49,13",
+        "52,54",
+        "60,13",
+        57
+      ]
+    ],
+    "headers": [
+      "Kelas",
+      "QS-OCR",
+      "Tesseract",
+      "EasyOCR",
+      "PaddleOCR",
+      "Audebert TEXT"
+    ],
+    "widths": [
+      300,
+      190,
+      190,
+      190,
+      190,
+      220
+    ],
+    "bullets": null,
+    "take": "PaddleOCR unggul pada 7/10 kelas, tetapi Note lebih rendah. Advertisement memiliki rentang 17,66 poin.",
+    "note": "Pada tabel per kelas, Email dan Resume konsisten tinggi di semua kondisi. Advertisement memiliki perbedaan besar, sedangkan Note justru paling rendah dengan PaddleOCR. Kolom Audebert adalah konteks dari protokol lain, sehingga bukan perbandingan berpasangan. Nilai Form dan Note PaddleOCR telah dicocokkan kembali dengan CSV sumber.",
+    "source": "reports/fase2/f1_per_kelas_text.csv; Audebert Table 3.",
+    "kind": "normal",
+    "size": 20
+  },
+  {
+    "title": "E5: Fusi per kelas — PaddleOCR seed 42",
+    "lead": "CONCAT + PaddleOCR • laporan satu run, bukan rerata atau seed terbaik",
+    "rows": [
+      [
+        "Advertisement",
+        "88,4",
+        "94,9",
+        "91,6",
+        177,
+        93
+      ],
+      [
+        "Email",
+        "98,0",
+        "96,7",
+        "97,4",
+        461,
+        98
+      ],
+      [
+        "Form",
+        "80,1",
+        "93,4",
+        "86,2",
+        332,
+        88
+      ],
+      [
+        "Letter",
+        "81,8",
+        "88,6",
+        "85,1",
+        437,
+        86
+      ],
+      [
+        "Memo",
+        "90,5",
+        "88,1",
+        "89,3",
+        478,
+        90
+      ],
+      [
+        "News",
+        "91,9",
+        "93,8",
+        "92,8",
+        145,
+        90
+      ],
+      [
+        "Note",
+        "90,1",
+        "76,1",
+        "82,5",
+        155,
+        85
+      ],
+      [
+        "Report",
+        "65,5",
+        "75,5",
+        "70,2",
+        204,
+        71
+      ],
+      [
+        "Resume",
+        "93,8",
+        "97,8",
+        "95,7",
+        92,
+        96
+      ],
+      [
+        "Scientific",
+        "90,2",
+        "45,8",
+        "60,7",
+        201,
+        68
+      ]
+    ],
+    "headers": [
+      "Kelas",
+      "Precision (%)",
+      "Recall (%)",
+      "F1 (%)",
+      "Jumlah uji",
+      "Audebert F1"
+    ],
+    "widths": [
+      300,
+      220,
+      200,
+      180,
+      180,
+      200
+    ],
+    "bullets": null,
+    "take": "Scientific: precision 90,2%, recall 45,8%. Banyak dokumen Scientific belum terdeteksi.",
+    "note": "Rincian precision dan recall yang tersimpan lengkap berasal dari CONCAT PaddleOCR seed 42, bukan karena seed ini terbaik. Scientific mempunyai precision tinggi tetapi recall rendah, sehingga banyak anggota kelasnya terlewat. Laporan lengkap seed 43 dan 44 masih diperlukan untuk rerata precision dan recall per kelas.",
+    "source": "notebooks/pipeline.ipynb: classification_report CONCAT PaddleOCR seed 42; Audebert Table 3.",
+    "kind": "normal",
+    "size": 20
+  },
+  {
+    "title": "Perbandingan agregat dengan Audebert",
+    "lead": "Setiap sel: OA / macro-F1 (%) • perbandingan deskriptif, protokol berbeda",
+    "rows": [
+      [
+        "TEXT",
+        "73,8 / 71",
+        "72,66 / 70,17",
+        "72,66 / 70,17",
+        "75,14 / 72,00"
+      ],
+      [
+        "IMAGE",
+        "84,5 / 82",
+        "80,86 / 78,37",
+        "81,69 / 78,80",
+        "81,69 / 78,80"
+      ],
+      [
+        "CONCAT / FUSION",
+        "87,8 / 86",
+        "83,42 / 81,05",
+        "83,16 / 82,21",
+        "86,74 / 85,24"
+      ],
+      [
+        "Oracle",
+        "92,1 / 91",
+        "89,77 / 88,50",
+        "90,23 / 88,81",
+        "90,79 / 89,52"
+      ]
+    ],
+    "headers": [
+      "Model",
+      "Audebert",
+      "Awal end-to-end QS",
+      "Encoder beku QS",
+      "Encoder beku Paddle"
+    ],
+    "widths": [
+      210,
+      220,
+      285,
+      285,
+      280
+    ],
+    "bullets": null,
+    "take": "CONCAT PaddleOCR masih 1,06 poin OA di bawah Audebert. TEXT lebih tinggi tidak otomatis menutup gap fusion.",
+    "note": "Istilah fase awal dan fase berikutnya menunjukkan pengembangan proyek, bukan tahapan Audebert. Kami menuliskannya sebagai end-to-end awal dan eksperimen encoder beku agar jelas. Hasil PaddleOCR mendekati OA fusion paper, tetapi belum dapat dibandingkan sebagai replikasi identik karena split, checkpoint, dan training berbeda.",
+    "source": "Audebert Table 3; reports/tabel_utama.csv; reports/fase2/grid_per_seed.csv; vault/50-hasil/sintesis-akhir.md.",
+    "kind": "normal",
+    "size": 21
+  },
+  {
+    "title": "Konteks hasil pada tiga penelitian acuan",
+    "lead": "",
+    "rows": [
+      [
+        "Audebert (2020)",
+        "FastText + MobileNet; 800 latih; end-to-end",
+        "87,8"
+      ],
+      [
+        "Kanchi (2022)",
+        "BERT/HAN + EfficientNetB0; tanpa RVL pretraining",
+        "90,3"
+      ],
+      [
+        "Kashyap (2026)",
+        "BERT + EfficientNetB3; training RVL-CDIP",
+        "92,00"
+      ],
+      [
+        "Proyek ini",
+        "FastText CNN1D + MobileNetV2; 720 latih; beku",
+        "86,74"
+      ]
+    ],
+    "headers": [
+      "Penelitian",
+      "Model dan data latih",
+      "OA fusion (%)"
+    ],
+    "widths": [
+      300,
+      760,
+      220
+    ],
+    "bullets": null,
+    "take": "Angka paper bukan evaluasi ulang. Selisih tidak dapat diatribusikan hanya pada OCR atau fusion.",
+    "note": "Ketiga paper memberi konteks posisi hasil, tetapi backbone dan data pelatihannya berbeda. Kanchi dan Kashyap bukan baseline yang kami jalankan ulang. Karena itu, kontribusi proyek ditekankan pada evaluasi OCR dan sensitivitas fusion dalam protokol bersama, bukan klaim mengalahkan seluruh acuan.",
+    "source": "Audebert 10.1007/978-3-030-43823-4_35; Kanchi 10.3390/app12031457; Kashyap 10.1155/int/4241437.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "E6: Dua saklar informasi modalitas",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": null,
+    "take": "“Mati” berarti informasi dokumen diganti; jalur encoder dan bobot model tetap ada.",
+    "note": "Ilustrasi saklar membedakan input lengkap, teks diganti, dan citra diganti. Pada pengujian sebenarnya, kami tidak mencabut cabang jaringan. Kami memasukkan pengganti tetap pada salah satu modalitas, sedangkan modalitas lain tetap berasal dari dokumen asli. Hasil dibandingkan dengan classifier unimodal yang masih tersedia.",
+    "source": "src/experiment.py: fuse_predictions dan diagnose_missing_modality.",
+    "kind": "switch",
+    "size": 24
+  },
+  {
+    "title": "E6: Apa yang dimaksud rerata latih?",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": null,
+    "take": "Rerata adalah satu vektor fitur dari 720 dokumen latih; bukan bobot kelas dan bukan rata-rata akurasi.",
+    "note": "Setiap dokumen latih menghasilkan 128 angka fitur teks. Nilai pada posisi pertama dirata-ratakan dari semua dokumen, lalu dilakukan hal yang sama hingga posisi ke-128. Satu vektor hasil ini menggantikan fitur teks seluruh dokumen uji pada kondisi dan seed yang sama. Pada LATE, yang dirata-ratakan adalah sepuluh logit, bukan fitur.",
+    "source": "src/experiment.py: diagnose_missing_modality; rata-rata hanya atas indeks train.",
+    "kind": "mean",
+    "size": 24
+  },
+  {
+    "title": "E6: Pengganti teks pada CONCAT",
+    "lead": "Selisih OA setelah teks diganti terhadap baseline IMAGE • poin persentase",
+    "rows": [
+      [
+        "QS-OCR",
+        "-56,30",
+        "-10,80"
+      ],
+      [
+        "Tesseract-JPG",
+        "-59,10",
+        "-13,01"
+      ],
+      [
+        "EasyOCR",
+        "-13,71",
+        "-2,57"
+      ],
+      [
+        "PaddleOCR",
+        "-30,08",
+        "-2,70"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "Teks kosong",
+      "Rerata latih"
+    ],
+    "widths": [
+      480,
+      400,
+      400
+    ],
+    "bullets": null,
+    "take": "PaddleOCR: gap terhadap IMAGE berubah dari −30,08 menjadi −2,70 poin.",
+    "note": "Pada CONCAT, penggantian teks kosong dapat menurunkan akurasi jauh di bawah model citra saja. Rerata fitur latih mengurangi penurunan tersebut, tetapi tidak selalu menghilangkannya. Karena pilihan pengganti sangat memengaruhi hasil, penurunan awal tidak dapat langsung disebut besarnya kontribusi teks.",
+    "source": "reports/fase2/uji_lanjutan_selisih.csv; blank = keluaran encoder untuk input kosong.",
+    "kind": "normal",
+    "size": 26
+  },
+  {
+    "title": "E6: Pengganti teks pada LATE",
+    "lead": "Selisih OA setelah teks diganti terhadap baseline IMAGE • poin persentase",
+    "rows": [
+      [
+        "QS-OCR",
+        "-2,20",
+        "-13,22"
+      ],
+      [
+        "Tesseract-JPG",
+        "-0,83",
+        "-12,88"
+      ],
+      [
+        "EasyOCR",
+        "-0,09",
+        "-7,57"
+      ],
+      [
+        "PaddleOCR",
+        "-0,26",
+        "-7,44"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "Teks kosong",
+      "Rerata latih"
+    ],
+    "widths": [
+      480,
+      400,
+      400
+    ],
+    "bullets": null,
+    "take": "Pada LATE, pengganti teks kosong lebih dekat ke IMAGE daripada rerata logit.",
+    "note": "Pada LATE, menggunakan rerata logit justru lebih merugikan daripada keluaran dari teks kosong. Vektor logit tetap dapat membawa kecenderungan kelas dan mengubah keputusan tanpa informasi teks khusus dokumen. Jadi, pengganti rerata tidak selalu lebih netral.",
+    "source": "reports/fase2/uji_lanjutan_selisih.csv; blank = keluaran encoder untuk input kosong.",
+    "kind": "normal",
+    "size": 26
+  },
+  {
+    "title": "E6: Saat informasi citra diganti",
+    "lead": "Selisih OA terhadap baseline TEXT • rerata tiga seed • poin persentase",
+    "rows": [
+      [
+        "QS-OCR",
+        "-11,15",
+        "-0,45",
+        "-26,78",
+        "-2,85"
+      ],
+      [
+        "Tesseract-JPG",
+        "-13,46",
+        "0,61",
+        "-27,11",
+        "-3,58"
+      ],
+      [
+        "EasyOCR",
+        "-20,18",
+        "-1,72",
+        "-33,68",
+        "-4,03"
+      ],
+      [
+        "PaddleOCR",
+        "-21,60",
+        "-1,42",
+        "-34,85",
+        "-4,24"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "CONCAT kosong",
+      "CONCAT rerata",
+      "LATE kosong",
+      "LATE rerata"
+    ],
+    "widths": [
+      280,
+      250,
+      250,
+      250,
+      250
+    ],
+    "bullets": null,
+    "take": "Pengganti rerata membawa hasil lebih dekat ke TEXT; gap terburuk pada rerata adalah −4,24 poin.",
+    "note": "Ketika citra diganti, TEXT menjadi baseline pembanding karena teks asli masih tersedia. Rerata fitur atau logit citra membawa hasil lebih dekat ke baseline tersebut dibandingkan pengganti kosong. Hasil ini memperkuat kebutuhan membaca ablasi bersama definisi pengganti dan modalitas yang masih ada.",
+    "source": "reports/fase2/uji_lanjutan_selisih.csv.",
+    "kind": "normal",
+    "size": 24
+  },
+  {
+    "title": "E6: Diagnosis lonjakan prediksi Note",
+    "lead": "Persentase dokumen yang diprediksi Note • proporsi Note sebenarnya 5,78%",
+    "rows": [
+      [
+        "QS-OCR",
+        "7,49",
+        "72,69",
+        "48,27",
+        "7,18"
+      ],
+      [
+        "Tesseract-JPG",
+        "6,70",
+        "75,58",
+        "81,67",
+        "8,39"
+      ],
+      [
+        "EasyOCR",
+        "6,08",
+        "19,24",
+        "19,24",
+        "4,28"
+      ],
+      [
+        "PaddleOCR",
+        "5,67",
+        "31,98",
+        "31,98",
+        "5,88"
+      ]
+    ],
+    "headers": [
+      "OCR",
+      "Input lengkap",
+      "Teks kosong",
+      "Head tanpa contoh kosong",
+      "Rerata latih"
+    ],
+    "widths": [
+      260,
+      220,
+      220,
+      360,
+      220
+    ],
+    "bullets": null,
+    "take": "Menghapus contoh kosong dari training head tidak konsisten menghilangkan bias Note; penyebabnya belum diketahui.",
+    "note": "Pada QS-OCR dan Tesseract-JPG, sebagian besar dokumen berubah diprediksi sebagai Note ketika teks diganti kosong. Diagnosis dilakukan dengan melatih ulang head tanpa contoh teks kosong. Bias tidak hilang secara konsisten, sehingga penjelasan bahwa head hanya meniru contoh kosong belum didukung. Pengujian ini tidak mengubah training encoder.",
+    "source": "reports/fase2/uji_lanjutan_porsi_note.csv.",
+    "kind": "normal",
+    "size": 22
+  },
+  {
+    "title": "Kesimpulan setiap eksperimen",
+    "lead": "",
+    "rows": [
+      [
+        "E1 — OCR",
+        "Kondisi OCR mengubah kinerja TEXT; rentang OA 5,44 poin."
+      ],
+      [
+        "E2 — IMAGE",
+        "Kekuatan citra bervariasi; acuan gain harus sesuai seed."
+      ],
+      [
+        "E3 — Fusion",
+        "Rerata fusion > IMAGE; tidak ada aturan yang selalu unggul signifikan."
+      ],
+      [
+        "E4 — Gain",
+        "Hubungan kekuatan TEXT dan manfaat fusion tidak monoton."
+      ],
+      [
+        "E5 — Kelas",
+        "Perbaikan agregat tidak merata; Note dan Scientific perlu perhatian."
+      ],
+      [
+        "E6 — Pengganti",
+        "Besar penurunan bergantung pada jenis pengganti dan aturan fusion."
+      ]
+    ],
+    "headers": [
+      "Eksperimen",
+      "Kesimpulan"
+    ],
+    "widths": [
+      230,
+      1050
+    ],
+    "bullets": null,
+    "take": "Bukti manfaat utama: input lengkap dibanding baseline. Ablasi memperjelas batas interpretasi.",
+    "note": "Enam eksperimen memberi jawaban yang saling melengkapi. OCR mengubah classifier teks, fusion memberi manfaat rerata, dan hasil per kelas menunjukkan keuntungan yang tidak merata. Penggantian modalitas kemudian menunjukkan mengapa satu angka penurunan belum cukup untuk menjelaskan kontribusi teks atau citra.",
+    "source": "Sintesis reports/fase2/ dan manuscript/springer/main.tex.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Jawaban rumusan masalah",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": [
+      "RM1: ya, kondisi OCR memengaruhi kinerja FastText + CNN1D pada Tobacco3482.",
+      "PaddleOCR TEXT: 75,14 ± 0,43%; Tesseract-JPG: 69,70 ± 0,47%.",
+      "RM2: teks lebih kuat dapat membantu, tetapi manfaat fusion tidak selalu mengikuti urutan OA TEXT.",
+      "CONCAT + PaddleOCR: OA 86,74 ± 0,14%; gain 5,05 poin terhadap IMAGE."
+    ],
+    "take": "Kesimpulan berlaku pada model, sumber data, dan protokol yang diuji; bukan hukum umum semua fusion.",
+    "note": "Rumusan masalah pertama dijawab oleh perbedaan kinerja dan uji berpasangan antar-OCR. Rumusan masalah kedua memperoleh jawaban bersyarat: konfigurasi teks terbaik memberi gain tertinggi, tetapi urutan kondisi lain tidak monoton. Karena itu, pemilihan OCR perlu mengevaluasi teks dan fusion sekaligus.",
+    "source": "reports/fase2/grid_per_seed.csv; uji_h1_mcnemar_antar_ocr.csv.",
+    "kind": "normal",
+    "size": 28
+  },
+  {
+    "title": "Keterbatasan dan pekerjaan lanjutan",
+    "lead": "",
+    "rows": [
+      [
+        "Satu dataset; tiga random split; validasi 80",
+        "Uji generalisasi dan sensitivitas checkpoint lebih luas."
+      ],
+      [
+        "QS-OCR berbeda versi dan sumber; tanpa CER/WER",
+        "Pisahkan provenance; gunakan subset transkripsi acuan."
+      ],
+      [
+        "Head CONCAT memakai fitur in-sample",
+        "Uji out-of-fold features sebagai konfirmasi."
+      ],
+      [
+        "Laporan kelas fusion lengkap baru seed 42",
+        "Ekspor seed 43/44 untuk rerata precision/recall per kelas."
+      ],
+      [
+        "FastText tetap; belum BERT/layout",
+        "Jadikan perluasan faktor, bukan hasil yang sudah selesai."
+      ]
+    ],
+    "headers": [
+      "Keterbatasan",
+      "Implikasi / langkah berikutnya"
+    ],
+    "widths": [
+      570,
+      710
+    ],
+    "bullets": null,
+    "take": "Eksperimen utama selesai dalam lingkup ini; kesiapan submission masih memerlukan finalisasi naskah dan metadata.",
+    "note": "Keterbatasan terpenting adalah generalisasi satu dataset dan protokol yang belum identik dengan Audebert. Kami juga belum memiliki transkripsi acuan, fitur out-of-fold, dan laporan kelas fusion lengkap pada tiga seed. Pekerjaan ini dibedakan dari hasil yang sudah ada agar naskah tidak mengklaim eksperimen yang belum dilakukan.",
+    "source": "manuscript/springer/main.tex, bagian Limitations; ketersediaan hasil lokal.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Referensi utama",
+    "lead": "",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": [
+      "Audebert et al. (2020). Multimodal Deep Networks for Text and Image-Based Document Classification. DOI: 10.1007/978-3-030-43823-4_35.",
+      "Kanchi et al. (2022). EmmDocClassifier. Applied Sciences 12(3), 1457. DOI: 10.3390/app12031457.",
+      "Kashyap et al. (2026). Multimodal Fusion and Supervised Contrastive Learning for Robust Document Image Classification. DOI: 10.1155/int/4241437.",
+      "Bojanowski et al. (2017). Enriching Word Vectors with Subword Information. DOI: 10.1162/tacl_a_00051.",
+      "Sandler et al. (2018). MobileNetV2. DOI: 10.1109/CVPR.2018.00474."
+    ],
+    "take": "",
+    "note": "Tiga referensi pertama menjadi landasan utama penelitian. FastText dan MobileNetV2 dirujuk melalui paper pembentuknya. Daftar pustaka lengkap, termasuk evaluasi statistik dan risiko shortcut benchmark, tersedia dalam artikel LaTeX.",
+    "source": "manuscript/springer/references.bib.",
+    "kind": "normal",
+    "size": 23
+  },
+  {
+    "title": "Terima kasih",
+    "lead": "Diskusi dan masukan",
+    "rows": null,
+    "headers": null,
+    "widths": null,
+    "bullets": null,
+    "take": "",
+    "note": "Demikian penelitian yang kami sampaikan. Pemilihan OCR berpengaruh pada klasifikasi teks, tetapi keuntungan fusion juga ditentukan oleh komplementaritas dan aturan penggabungan. Terima kasih atas perhatian serta masukan Bapak dan Ibu.",
+    "source": "",
+    "kind": "closing",
+    "size": 24
+  }
+]
