@@ -15,3 +15,6 @@ __pycache__/
 kaggle.json
 **/kaggle.json
 .venv-paddle/
+
+# salinan lokal untuk diunggah ke GDrive kelompok (duplikat artefak, jangan di-commit)
+/gdrive-kelompok/
