@@ -14,7 +14,6 @@ Korelasi Spearman antara OA TEXT dan gain fusi pada 12 kombinasi OCR--seed adala
 \subsection{Asal pertanyaan sensitivitas}
 Pada Fase 1, model fusi end-to-end menghasilkan OA 83,42\% dan OA IMAGE 80,86\%. Menolkan masukan teks menggeser OA fusi sekitar 0,15 poin dalam uji diagnostik tersebut. Hasil ini memotivasi pelatihan cabang secara terpisah dan evaluasi sensitivitas pada Fase 2. Kedua fase berbeda dalam skema pelatihan dan kondisi OCR, sehingga perbandingan angkanya tidak mengisolasi satu perubahan.
 \sumber{\path{vault/50-hasil/sintesis-akhir.md}; naskah hasil penelitian, analisis Spearman}
-\clearpage
 
 \section{E6: Uji Missing Modality dan Pemeriksaan Pengganti}
 Satu modalitas diganti pada data uji, sementara modalitas lain dan bobot model dipertahankan. Untuk CONCAT, pengganti berbentuk fitur. Untuk LATE, pengganti berbentuk logit. Pengganti pertama adalah keluaran encoder pada masukan kosong. Pengganti kedua adalah rerata keluaran dari data latih pada seed dan kondisi bersangkutan. Ketika teks diganti, OA dibaca terhadap IMAGE. Ketika citra diganti, OA dibaca terhadap TEXT. Ini merupakan uji sensitivitas masukan, dengan keterbatasan yang berasal dari pilihan pengganti.
@@ -31,7 +30,6 @@ LATE tanpa teks berada dalam 2,2 poin dari IMAGE pada semua kondisi ketika mengg
 
 \subsection{Citra diganti}
 Saat citra diganti dengan rerata representasi latih, OA rata-rata LATE dan CONCAT berada paling jauh 4,24 poin di bawah TEXT pada setiap kondisi OCR. Dengan pengganti kosong, jaraknya sekitar 11--35 poin. Hasil tersebut mendukung sebagian hipotesis H4a bahwa pilihan pengganti menjelaskan kejatuhan pada uji awal.
-\clearpage
 
 \section{Prediksi Note dan Ringkasan Hipotesis}
 \subsection{Pemeriksaan prediksi Note}

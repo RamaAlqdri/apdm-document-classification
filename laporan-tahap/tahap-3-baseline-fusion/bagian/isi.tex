@@ -1,0 +1,160 @@
+\section{Tujuan}\label{tujuan}
+
+Tahap ini membangun baseline yang menjadi dasar seluruh proyek: model teks, model citra,
+dan model gabungan (\emph{fusion}) sesuai spesifikasi \textcite{audebert2020}. Paper ini tidak menyediakan kode resmi, sehingga seluruh arsitektur
+ditulis ulang dari deskripsinya.
+
+Pertanyaan yang dijawab:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  Apakah urutan kinerja TEXT \textless{} IMAGE \textless{} FUSION \textless{} Oracle pada paper dapat direplikasi?
+\item
+  Seberapa dekat angka kita dengan paper, dan apa penyebab selisihnya?
+\item
+  Seberapa besar potensi penggabungan yang benar-benar dipanen model fusion?
+\end{enumerate}
+
+\section{Data dan Pembagian}\label{data-dan-pembagian}
+
+\begin{itemize}
+
+\item
+  \textbf{Citra:} Tobacco3482 (3.482 dokumen, 10 kelas), versi JPG dari Kaggle.
+\item
+  \textbf{Teks:} QS-OCR-Small, teks hasil Tesseract 4 dari citra TIF asli.
+\item
+  \textbf{Pairing:} 3.482/3.482 dokumen berpasangan pada kedua modalitas, tanpa yatim.
+\item
+  \textbf{Split:} untuk tiap seed (42, 43, 44), 800 dokumen dipilih terstratifikasi
+  (720 latih + 80 validasi), sisanya 2.682 dokumen untuk uji. Hasil dilaporkan sebagai
+  rerata $\pm$ standar deviasi tiga seed.
+\end{itemize}
+
+\section{Arsitektur}\label{arsitektur}
+
+\begin{table}[H]
+  \centering
+  \caption{Rancangan arsitektur setiap model}
+  \fontsize{10}{12}\selectfont
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Model} & \textbf{Rancangan} \\ \hline
+    MLP-SIF (baseline teks sederhana) & Vektor dokumen SIF $\rightarrow$ MLP 2 lapis tersembunyi lebar 2048 $\rightarrow$ fitur 128 $\rightarrow$ 10 kelas \\ \hline
+    TEXT (CNN1D) & 500 token pertama $\rightarrow$ FastText 300 dimensi (subword, menangani OOV) $\rightarrow$ CNN1D 4 lapis, 512 kanal, kernel 12, max-pooling $\rightarrow$ fitur 128 $\rightarrow$ 10 kelas \\ \hline
+    IMAGE (MobileNetV2) & Citra grayscale di-resize 384$\times$384, MobileNetV2 pretrained ImageNet di-\textit{fine-tune} $\rightarrow$ fitur 1280 $\rightarrow$ 10 kelas \\ \hline
+    FUSION concat & Fitur citra diproyeksikan 1280 $\rightarrow$ 128, digabung dengan fitur teks 128 $\rightarrow$ 256 $\rightarrow$ FC 256 + BatchNorm + ReLU + dropout 0,5 $\rightarrow$ 10 kelas. Dilatih \textit{end-to-end} \\ \hline
+    FUSION sum & Kedua fitur 128 dirata-rata dengan dua bobot terlatih (softmax, jumlahnya 1), lalu masuk head berstruktur sama (masukan 128) \\ \hline
+    Oracle & Batas atas: benar bila salah satu dari TEXT atau IMAGE benar \\ \hline
+  \end{tabularx}
+\end{table}
+\textbf{Pelatihan:} SGD, \emph{learning rate} 0,01, momentum 0,9, batch 40 (sesuai paper).
+Epoch maksimum: teks 100, citra 200, fusion 200, dengan \emph{early stopping} (patience 15)
+pada data validasi.
+
+\textbf{Deviasi dari paper} (semuanya dicatat):
+
+\begin{itemize}
+
+\item
+  GPU 4 GB tidak muat batch 40 pada 384$\times$384, sehingga batch dipecah menjadi micro-batch 8
+  dengan akumulasi gradien. Update optimizer tetap dari 40 sampel, tetapi BatchNorm
+  menormalisasi per 8 sampel.
+\item
+  Data yang memperbarui bobot 720, bukan 800, karena validasi dipotong dari dalamnya.
+\item
+  Tiga split acak menggantikan protokol k-fold, dan \emph{early stopping} menggantikan epoch
+  tetap.
+\item
+  Citra JPG hasil re-encode, bukan TIF asli.
+\end{itemize}
+
+\section{Hasil}\label{hasil}
+
+\subsection{Kinerja keseluruhan (rerata 3 seed)}\label{kinerja-keseluruhan-rerata-3-seed}
+
+\begin{table}[H]
+  \centering
+  \caption{Kinerja keseluruhan (rerata tiga seed) dibandingkan paper}
+  \fontsize{10}{12}\selectfont
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{Model} & \textbf{OA kita} & \textbf{Macro-F1 kita} & \textbf{OA paper} & \textbf{Selisih OA} \\ \hline
+    MLP-SIF & 0,6780 & 0,6616 & --- & --- \\ \hline
+    TEXT (CNN1D) & 0,7266 $\pm$ 0,0059 & 0,7017 & 0,738 & $-$0,011 \\ \hline
+    IMAGE (MobileNetV2) & 0,8086 $\pm$ 0,0210 & 0,7837 & 0,845 & $-$0,036 \\ \hline
+    \textbf{FUSION concat} & \textbf{0,8342 $\pm$ 0,0105} & \textbf{0,8105} & 0,878 & $-$0,044 \\ \hline
+    FUSION sum & 0,8275 $\pm$ 0,0164 & 0,7990 & tidak dilaporkan & --- \\ \hline
+    Oracle & 0,8977 & 0,8850 & 0,921 & $-$0,023 \\ \hline
+  \end{tabular}
+\end{table}
+Urutan \textbf{TEXT \textless{} IMAGE \textless{} FUSION \textless{} Oracle terpenuhi}, dan seluruh angka 1--4\% di bawah
+paper. Korpus teks terkonfirmasi sama dengan korpus paper: rata-rata token dengan panjang
+minimal 4 karakter adalah 135, sedangkan paper menyebut 136.
+
+\subsection{F1 per kelas}\label{f1-per-kelas}
+
+\begin{table}[H]
+  \centering
+  \caption{F1 per kelas dibandingkan paper}
+  \fontsize{9}{11}\selectfont\setlength{\tabcolsep}{3pt}
+  \begin{tabular}{|l|c|c|c|c|c|c|c|c|c|c|}
+    \hline
+    \textbf{Model} & \textbf{Adv.} & \textbf{Email} & \textbf{Form} & \textbf{Letter} & \textbf{Memo} & \textbf{News} & \textbf{Note} & \textbf{Report} & \textbf{Resume} & \textbf{Sci.} \\ \hline
+    TEXT & 0,537 & 0,953 & 0,718 & 0,671 & 0,758 & 0,709 & 0,621 & 0,495 & \textbf{0,969} & 0,587 \\ \hline
+    IMAGE & 0,902 & 0,955 & 0,804 & 0,805 & 0,844 & 0,890 & 0,771 & 0,527 & 0,784 & 0,554 \\ \hline
+    FUSION concat & 0,894 & 0,961 & 0,848 & 0,835 & 0,879 & 0,883 & 0,780 & 0,638 & 0,803 & 0,583 \\ \hline
+    Paper & 0,93 & 0,98 & 0,88 & 0,86 & 0,90 & 0,90 & 0,85 & 0,71 & \textbf{0,96} & 0,68 \\ \hline
+  \end{tabular}
+\end{table}
+Selisih terbesar terhadap paper ada di \textbf{Resume pada FUSION ($-$0,157)}. Resume adalah kelas
+yang paling diuntungkan teks (TEXT 0,969 vs IMAGE 0,784), tetapi model fusion kita
+memperlakukannya seperti model citra. Ini petunjuk pertama bahwa cabang teks pada fusion
+tidak bekerja, yang dibahas di Tahap 4.
+
+\subsection{Concat vs sum}\label{concat-vs-sum}
+
+Paper menyatakan fusion penjumlahan jatuh di bawah baseline citra. Hasil kita tidak
+mereplikasi klaim itu. Fusion sum (0,8275) justru 1,9 poin di atas IMAGE, dan selisihnya
+terhadap concat (0,0067) masih di dalam satu standar deviasi. Kedua strategi \textbf{tidak
+terbedakan secara statistik}.
+
+\subsection{Potensi yang dipanen (analisis oracle)}\label{potensi-yang-dipanen-analisis-oracle}
+
+\begin{table}[H]
+  \centering
+  \caption{Potensi fusion yang dipanen (analisis oracle)}
+  \begin{tabular}{|l|c|c|}
+    \hline
+    \textbf{Besaran} & \textbf{Paper} & \textbf{Kita} \\ \hline
+    Baseline terbaik (IMAGE) & 84,5\% & 80,86\% \\ \hline
+    Oracle & 92,1\% & 89,77\% \\ \hline
+    Potensi tersedia & +7,6\% & +8,91\% \\ \hline
+    Dipanen FUSION & +3,3\% & +2,56\% \\ \hline
+    \textbf{Proporsi dipanen} & \textbf{43\%} & \textbf{29\%} \\ \hline
+  \end{tabular}
+\end{table}
+Pemecahan per dokumen uji: 63,7\% benar oleh kedua model, 17,1\% hanya benar oleh IMAGE,
+\textbf{8,9\% hanya benar oleh TEXT} (sekitar 239 dokumen), dan 10,2\% salah oleh keduanya.
+Komplementaritas antar modalitas nyata dan terukur. Namun model fusion kita hanya memanen
+29\% darinya, lebih rendah dari paper (43\%).
+
+\section{Kesimpulan Tahap 3}\label{kesimpulan-tahap-3}
+
+\begin{itemize}
+
+\item
+  Baseline berhasil direplikasi pada tingkat urutan, dengan angka 1--4\% di bawah paper.
+  Selisih ini dapat dijelaskan oleh deviasi lingkungan yang tercatat.
+\item
+  Fusion concat menaikkan OA +2,56 poin di atas IMAGE.
+\item
+  Ada dua sinyal bahaya. Resume pada fusion jatuh ke tingkat model citra, dan hanya 29\%
+  potensi oracle yang dipanen. Keduanya menjadi titik berangkat Tahap 4: apakah model
+  fusion benar-benar memakai modalitas teks?
+\end{itemize}
+
+\emph{Sumber angka: \texttt{reports/tabel\_utama.csv}, notebook \texttt{05\_fusion.ipynb}, run 2026-09-30
+(RTX 3050 4 GB).}

@@ -18,3 +18,9 @@ kaggle.json
 
 # salinan lokal untuk diunggah ke GDrive kelompok (duplikat artefak, jangan di-commit)
 /gdrive-kelompok/
+
+# artefak build biblatex/biber
+*.bbl
+*.bcf
+*.blg
+*.run.xml

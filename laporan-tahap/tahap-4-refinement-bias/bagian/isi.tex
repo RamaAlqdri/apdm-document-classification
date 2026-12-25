@@ -1,0 +1,205 @@
+\section{Titik Berangkat}\label{titik-berangkat}
+
+Baseline Tahap 3 menghasilkan FUSION concat dengan OA 0,8342, naik 2,56 poin di atas
+IMAGE (0,8086). Namun ada dua sinyal bahaya. F1 Resume pada fusion (0,803) jatuh ke
+tingkat model citra, padahal TEXT mencapai 0,969. Selain itu, fusion hanya memanen 29\%
+potensi oracle. Tahap ini menguji apakah kenaikan OA itu benar-benar berasal dari
+modalitas teks, mencari penyebabnya, memperbaikinya, lalu memeriksa bias kinerja
+antar-kelas.
+
+\section{Evaluasi: Apakah Cabang Teks Dipakai?}\label{evaluasi-apakah-cabang-teks-dipakai}
+
+Tiga pengukuran independen dilakukan pada model fusion baseline.
+
+\begin{table}[H]
+  \centering
+  \caption{Hasil uji pemakaian cabang teks pada model fusion baseline}
+  \fontsize{10}{12}\selectfont
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{Uji} & \textbf{Hasil} \\ \hline
+    Menolkan seluruh masukan teks (missing modality) & OA turun hanya \textbf{0,0015} (4 dari 2.682 dokumen) \\ \hline
+    Menghapus 0\% sampai 100\% kata secara bertahap & OA berubah hanya 0,0015. Menghapus 75\% kata malah sedikit menaikkan OA \\ \hline
+    F1 Resume (kelas paling diuntungkan teks) & 0,803, setara model citra. Paper: 0,96 \\ \hline
+  \end{tabularx}
+\end{table}
+\textbf{Kesimpulan evaluasi:} kenaikan +2,56 poin itu hampir tidak berasal dari teks. Model
+fusion secara diam-diam unimodal (citra saja).
+
+\section{Diagnosis Penyebab}\label{diagnosis-penyebab}
+
+Diagnosis dilakukan bertahap dengan menyingkirkan tersangka satu per satu.
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi}.}
+
+\item
+  \textbf{Bukan lama pelatihan.} Tanpa \emph{early stopping}, epoch terbaik naik dari 18 ke 102 dan
+  kontribusi teks naik 4,7$\times$, tetapi tetap hanya sekitar 9\% potensi.
+\item
+  \textbf{Bukan strategi penggabungan.} Pada fusion sum, efek menolkan teks juga hanya 0,0097.
+\item
+  \textbf{Penyebabnya cabang teks itu sendiri.} Dibandingkan CNN1D yang dilatih sendiri:
+
+  \begin{itemize}
+  
+  \item
+    varians fitur teks \textbf{38$\times$ lebih kecil};
+  \item
+    \textbf{67 dari 128 unit mati};
+  \item
+    kemiripan kosinus antar-dokumen 0,978 (CNN1D standalone 0,650), artinya semua
+    dokumen terlihat nyaris identik lewat cabang ini;
+  \item
+    norma fitur citra \textbf{3,7$\times$ lebih besar} daripada fitur teks, sehingga head concat
+    didominasi citra secara numerik.
+  \end{itemize}
+\end{enumerate}
+
+Cabang teks sebenarnya masih membawa informasi. Regresi logistik di atas fitur teks yang
+kolaps itu mencapai 0,4236, sekitar 2,4$\times$ kelas mayoritas. Masalahnya, sinyal itu terlalu
+lirih dibanding cabang citra.
+
+\section{Refinement: LayerNorm per Cabang dan Inisialisasi}\label{refinement-layernorm-per-cabang-dan-inisialisasi}
+
+Dua perbaikan diterapkan:
+
+\begin{itemize}
+
+\item
+  \textbf{LayerNorm per cabang} untuk menyamakan skala fitur citra dan teks. LayerNorm dipilih
+  (bukan BatchNorm) karena menormalisasi per sampel, sehingga tidak terganggu micro-batch 8.
+\item
+  \textbf{Inisialisasi cabang teks} dari bobot CNN1D standalone yang sudah terlatih.
+\end{itemize}
+
+\begin{table}[H]
+  \centering
+  \caption{Pengukuran sebelum dan sesudah perbaikan}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Pengukuran} & \textbf{Sebelum} & \textbf{Sesudah} & \textbf{Acuan CNN1D} \\ \hline
+    Probe linear fitur teks & 0,4236 & \textbf{0,7468} & 0,7479 \\ \hline
+    Unit mati & 67/128 & \textbf{4/128} & 18/128 \\ \hline
+    Efek menolkan teks & $-$0,0071 & \textbf{$-$0,6887} & --- \\ \hline
+    OA tanpa citra & 0,1946 & \textbf{0,6469} & --- \\ \hline
+    F1 Resume & 0,814 & \textbf{0,968} & paper 0,96 \\ \hline
+  \end{tabular}
+\end{table}
+\emph{(Seed 42. Kolom ``sebelum'' adalah model fusion seed 42 tanpa early stopping.)}
+
+Setelah perbaikan, cabang teks sama informatifnya dengan CNN1D standalone, dan model
+benar-benar multimodal. \textbf{Ongkosnya:} OA turun 0,0194, sedangkan macro-F1 tidak berubah
+(0,8108 sebelum dan sesudah). Akurasi berpindah dari kelas besar yang dikuasai citra
+(Memo $-$0,095, n=478) ke kelas kecil yang membutuhkan teks (Resume +0,154, n=92).
+
+\begin{quote}\itshape
+\textbf{Pelajaran metodologis:} OA fusion yang tinggi bukan bukti bahwa fusion memakai kedua
+modalitas. Tanpa uji missing modality, model yang diam-diam unimodal tidak dapat
+dibedakan dari tabel hasil.
+\end{quote}
+
+\section{Evaluasi Ketahanan terhadap Citra Rusak}\label{evaluasi-ketahanan-terhadap-citra-rusak}
+
+Hipotesis awal: saat citra dirusak, jarak FUSION $-$ IMAGE akan melebar karena teks
+mengompensasi. Hasilnya \textbf{terbalik} (model fusion baseline):
+
+\begin{table}[H]
+  \centering
+  \caption{OA saat citra uji didegradasi}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{Degradasi} & \textbf{IMAGE} & \textbf{FUSION} & \textbf{Jarak} \\ \hline
+    Rotasi 45° & 0,303 & 0,122 & $-$0,181 \\ \hline
+    Noise $\sigma$ = 0,2 & 0,278 & 0,116 & $-$0,163 \\ \hline
+    Blur r = 8 & 0,612 & 0,503 & $-$0,109 \\ \hline
+    JPEG q = 5 & 0,825 & 0,827 & +0,002 \\ \hline
+  \end{tabular}
+\end{table}
+Fusion runtuh lebih dalam daripada model citra, konsisten dengan temuan bahwa cabang
+teksnya tidak berfungsi. Catatan: teks tetap berasal dari OCR citra bersih, sehingga uji
+ini mengukur ketahanan arsitektur, bukan sistem ujung ke ujung.
+
+\section{Analisis Bias dan Fairness}\label{analisis-bias-dan-fairness}
+
+\textbf{Lingkup.} Tobacco3482 tidak memuat atribut demografis (gender, usia, etnis), sehingga
+fairness antar-kelompok orang tidak dapat diukur. Yang dianalisis adalah bias antar-kelas
+dokumen, bias akibat pilihan mesin OCR (dari eksperimen Fase 2), dan bias ke satu kelas
+saat modalitas hilang.
+
+\subsection{Ketidakseimbangan kelas}\label{ketidakseimbangan-kelas}
+
+Data latih per seed (720 dokumen): Memo 128, Email 124, Letter 117, Form 89, Report 55,
+Scientific 54, Advertisement 48, Note 41, News 39, Resume 25 (rasio 5,1 : 1).
+
+Ukuran kelas \textbf{tidak} menjelaskan kinerja. Korelasi Spearman antara jumlah data latih
+dan F1 cabang teks lemah dan tidak signifikan di semua kondisi OCR (rho 0,13--0,32;
+p \textgreater{} 0,36). Resume, kelas terkecil, justru mendapat F1 tertinggi (0,95--0,97).
+
+\subsection{Kesenjangan antar-kelas}\label{kesenjangan-antar-kelas}
+
+Sumber bias yang sebenarnya adalah jenis dokumen. 48,3\% dokumen Note dan 18,3\%
+Advertisement berisi kurang dari 20 kata, sehingga modalitas teksnya nyaris kosong.
+F1 cabang teks (rerata 3 seed):
+
+\begin{table}[H]
+  \centering
+  \caption{F1 cabang teks terendah dan tertinggi per kondisi OCR}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{F1 terendah} & \textbf{F1 tertinggi} & \textbf{Selisih} \\ \hline
+    QS-OCR & Report 0,495 & Resume 0,969 & 0,474 \\ \hline
+    Tesseract-JPG & Advertisement 0,445 & Email 0,950 & 0,505 \\ \hline
+    EasyOCR & Report 0,507 & Resume 0,954 & 0,447 \\ \hline
+    PaddleOCR & Note 0,529 & Resume 0,973 & 0,445 \\ \hline
+  \end{tabular}
+\end{table}
+\subsection{Bias akibat pilihan OCR}\label{bias-akibat-pilihan-ocr}
+
+Mesin OCR tidak menggeser semua kelas secara merata. Selisih F1 terbesar antar-OCR untuk
+kelas yang sama: Advertisement 0,177, News 0,113, Scientific 0,110, Note 0,092, sedangkan
+Email hanya 0,003. PaddleOCR memberi macro-F1 tertinggi, tetapi F1 Note-nya terendah
+(0,529 vs 0,621 pada QS-OCR). OCR terbaik secara rata-rata dapat merugikan kelas tertentu.
+
+\subsection{Bias ke satu kelas saat teks hilang}\label{bias-ke-satu-kelas-saat-teks-hilang}
+
+Proporsi prediksi untuk kelas yang paling sering diprediksi (rerata 3 seed). Pada set uji,
+kelas terbesar hanya 17,8\% dokumen.
+
+\begin{table}[H]
+  \centering
+  \caption{Proporsi prediksi untuk kelas terbanyak (rerata tiga seed)}
+  \fontsize{10}{12}\selectfont
+  \begin{tabularx}{\linewidth}{|l|c|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}X|}
+    \hline
+    \textbf{OCR} & \textbf{CONCAT normal} & \textbf{Tanpa teks (input kosong)} & \textbf{Tanpa teks (pengganti rerata)} \\ \hline
+    QS-OCR & 17,8\% & 72,7\% (Note) & 27,9\% \\ \hline
+    Tesseract-JPG & 17,5\% & 75,6\% (Note) & 20,9\% \\ \hline
+    EasyOCR & 17,9\% & 24,1\% & 21,5\% \\ \hline
+    PaddleOCR & 17,5\% & 48,2\% (Email, Note) & 19,4\% \\ \hline
+  \end{tabularx}
+\end{table}
+Saat teks kosong, model CONCAT pada QS-OCR dan Tesseract runtuh ke kelas Note. Mengganti
+input kosong dengan rerata fitur latih hampir menghilangkan bias ini, sehingga keruntuhan
+itu terutama efek input di luar distribusi.
+
+\section{Kesimpulan Tahap 4}\label{kesimpulan-tahap-4}
+
+\begin{itemize}
+
+\item
+  Model fusion baseline secara diam-diam unimodal: cabang teksnya kolaps dan kalah skala
+  3,7$\times$ terhadap citra.
+\item
+  LayerNorm per cabang dan inisialisasi dari CNN1D memperbaikinya. Model menjadi benar-benar
+  multimodal, dengan macro-F1 tetap dan Resume menyamai paper.
+\item
+  Bias utama sistem ada pada jenis dokumen (teks pendek atau kosong), bukan jumlah data per
+  kelas. Pilihan OCR adalah sumber bias tersendiri yang berbeda per kelas.
+\item
+  Mitigasi sederhana yang terbukti di data ini: isi modalitas yang hilang dengan rerata
+  fitur latih, bukan input kosong.
+\end{itemize}
+
+\emph{Sumber angka: notebook \texttt{06\_ablasi} sampai \texttt{09\_uji\_perbaikan} (Fase 1, run 2026-09-30) dan
+\texttt{reports/fase2/} (Fase 2). Tidak ada angka yang dibuat untuk dokumen ini.}
