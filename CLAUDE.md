@@ -13,7 +13,8 @@ Systems, doi:10.1155/int/4241437 (PDF di references/). Syarat dosen: referensi
 utama minimal 2025 dan sudah terbit, BUKAN preprint arXiv. Rencana per tahap di
 vault/00-index/rencana-prompt.md.
 
-Rancangan Fase 2 (sejak 2026-10-22): Tobacco3482 saja, tanpa RVL-CDIP. Variabel
+Rancangan Fase 2 (sejak 2026-10-22): dataset utama Tobacco3482. Sejak 2026-12-31, atas
+permintaan dosen, subset RVL-CDIP bersih boleh dipakai sebagai dataset kedua. Variabel
 bebas: mesin OCR (QS-OCR acuan, Tesseract-JPG, EasyOCR, PaddleOCR) dan aturan fusi
 (CONCAT di atas fitur beku vs LATE rata-rata logit). Embedding tetap FastText + CNN1D;
 BERT adalah future work. Seluruh pipeline dijalankan oleh SATU notebook,
@@ -24,7 +25,10 @@ Dataset:
 - Citra: Tobacco3482 versi JPG dari Kaggle (patrickaudriaz/tobacco3482jpg)
 - Teks: QS-OCR-Small dari GitHub QuickSign/ocrized-text-dataset, tab Releases
   tag v1.0. File dataset TIDAK ada di root repo.
-RVL-CDIP dan QS-OCR-Large TIDAK dipakai (terlalu besar untuk lingkup tugas).
+- Dataset kedua (rancangan, belum diunduh): subset RVL-CDIP bersih, lihat
+  vault/30-eksperimen/19-subset-rvl-cdip.md. Hasilnya dilaporkan terpisah dari
+  Tobacco3482. Unduhan 38,8 GB, jadi tetap tanya dulu (aturan kerja 4).
+RVL-CDIP penuh dan QS-OCR-Large TIDAK dipakai (terlalu besar untuk lingkup tugas).
 
 PENTING: repo GitHub tersebut adalah repo dataset, bukan repo implementasi.
 Tidak ada kode model di sana, hanya script OCR. Seluruh arsitektur harus

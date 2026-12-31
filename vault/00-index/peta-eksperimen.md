@@ -98,3 +98,4 @@ Dijalankan oleh `notebooks/pipeline.ipynb` (sejak 2026-10-22):
 [[16-fusi-per-ocr]]. Sintesis: [[sintesis-fase-2]].
 Uji lanjutan missing modality: [[17-missing-modality-lanjutan]].
 Validasi silang (belum dijalankan): [[18-validasi-silang]].
+Dataset kedua (rancangan): [[19-subset-rvl-cdip]].

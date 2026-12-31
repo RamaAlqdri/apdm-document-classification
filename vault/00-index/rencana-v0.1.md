@@ -26,7 +26,7 @@ Menindaklanjuti catatan konsultasi 2026-12-31. Titik awal: [[sintesis-fase-2]] d
 | Tumpang tindih kesalahan, oracle | Oracle ada | Tabel benar/salah teks x citra per kelas | Jalankan ulang analisis |
 | Ulangi/jelaskan Audebert | Replikasi end-to-end Fase 1 ada: FUSION 83,42% vs 87,8% | Masukkan ke naskah beserta penjelasan selisih | Tulis |
 | CV 5/10-lipat + interval kepercayaan | 3 pembagian acak, uji bisa tumpang tindih | CV 5-lipat x 3 seed | GPU |
-| Dataset kedua | Belum | Subset RVL-CDIP versi bersih | GPU + unduhan besar |
+| Dataset kedua | Rancangan siap: [[19-subset-rvl-cdip]] | Subset RVL-CDIP versi bersih | Label koreksi dari penulis, GPU, unduhan 38,8 GB |
 | BERT, LayoutLMv3, Donut | Belum | BERT dulu, lalu LayoutLMv3, lalu Donut | GPU besar |
 | Kesalahan OCR pada transkripsi manual | Belum | Transkrip sampel dokumen, hitung CER/WER | Kerja manual |
 | Gangguan OCR terkendali; fusi dipelajari | Belum | Rusak teks bertingkat; fusi berbobot kualitas OCR | GPU |
