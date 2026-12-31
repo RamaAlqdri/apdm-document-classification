@@ -145,6 +145,8 @@ Sejak 2026-10-22 tahap 10-12 dijalankan oleh satu notebook, `notebooks/pipeline.
 - [[peta-eksperimen]] — tabel agregat seluruh run
 - [[papan-progress]] — status per tahap
 - [[rencana-prompt]] — prompt bertahap + basis rujukan tiap klaim
+- [[rencana-v0.1]] — tindak lanjut konsultasi dosen 2026-12-31: pemetaan catatan, tenggat ICDAR 2027, urutan kerja
+- [[2026-12-31-v0.1a]] — kode uji fusi vs baseline (belum dijalankan) dan revisi naskah IEEE
 
 ## Cara kerja: dua mesin
 
