@@ -97,3 +97,4 @@ Dijalankan oleh `notebooks/pipeline.ipynb` (sejak 2026-10-22):
 [[13-ocr-multi-mesin]] → [[14-kurasi-dan-eda]] → [[15-grid-teks-ocr]] →
 [[16-fusi-per-ocr]]. Sintesis: [[sintesis-fase-2]].
 Uji lanjutan missing modality: [[17-missing-modality-lanjutan]].
+Validasi silang (belum dijalankan): [[18-validasi-silang]].

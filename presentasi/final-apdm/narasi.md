@@ -98,7 +98,7 @@ Seed kami hanya tiga. Uji fusi terhadap model citra dan teks belum dijalankan. L
 
 ## Slide 17: Status dan Rencana Lanjutan
 
-Empat analisis pertama kodenya sudah siap dan tinggal dijalankan pada model yang ada. Setelah itu validasi silang lima lipatan, transkripsi manual, dan gangguan teks terkendali. Dataset kedua dan model besar membutuhkan komputasi tambahan.
+Empat analisis pertama kodenya sudah siap dan akan dijalankan bersama validasi silang lima lipatan. Setelah itu transkripsi manual dan gangguan teks terkendali. Dataset kedua dan model besar membutuhkan komputasi tambahan.
 
 ## Slide 18: Kesimpulan
 

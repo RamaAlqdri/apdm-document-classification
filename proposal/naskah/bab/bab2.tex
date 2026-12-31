@@ -11,6 +11,7 @@
   \item cabang teks: FastText dan CNN~1D atas teks hasil Tesseract~4;
   \item fusion: konkatenasi vektor fitur kedua cabang.
 \end{itemize}
+
 Pada Tobacco3482, fusion mencapai akurasi 87,8\%, di atas baseline citra (84,5\%) dan
 baseline teks (73,8\%). Hasilnya dirata-ratakan atas tiga run tanpa simpangan baku.
 Penulis juga melaporkan oracle, yaitu batas atas teoretis fusion, sebesar 92,1\%. Artinya
@@ -27,6 +28,7 @@ menyebut embedding yang tahan derau OCR sebagai arah penelitian lanjutan.
   \item kedua cabang di-\textit{fine-tune} pada $\pm$320.000 dokumen RVL-CDIP, lalu
   Tobacco3482 dipakai hanya sebagai data uji.
 \end{itemize}
+
 Akurasi yang dilaporkan 93,06\% pada RVL-CDIP dan 92,00\% pada Tobacco3482.
 
 Pembacaan teks lengkap paper tersebut menghasilkan empat catatan:
@@ -43,6 +45,7 @@ Pembacaan teks lengkap paper tersebut menghasilkan empat catatan:
   tanpa menyebut perbedaan protokolnya.
   \item \textbf{Hasil dilaporkan dari satu run}, tanpa uji statistik.
 \end{enumerate}
+
 Penulis sendiri menyebut pembobotan modalitas adaptif dan kondisi degradasi OCR yang
 parah sebagai arah lanjutan. Keduanya bersinggungan langsung dengan penelitian ini.
 
@@ -204,6 +207,7 @@ logit tanpa bobot \parencite{kashyap2026}:
 \begin{equation}\label{eq:logit}
   \hat{y} = \arg\max_c \; \tfrac{1}{2}\left(z_{t,c} + z_{v,c}\right)
 \end{equation}
+
 Fusion tingkat keputusan menjamin kedua cabang ikut menentukan hasil. Akibatnya, cabang
 yang lemah tetap memengaruhi keputusan. Sebaliknya, pada fusion tingkat fitur MLP dapat
 belajar memberi bobot kecil pada cabang yang kurang berguna, atau mengabaikannya sama
@@ -231,6 +235,7 @@ modalitas. Caranya, masukan satu modalitas diganti sebuah \emph{pengganti} saat 
 \begin{equation}\label{eq:delta}
   \Delta_\text{teks} = \mathrm{OA}_\text{utuh} - \mathrm{OA}_\text{teks diganti}
 \end{equation}
+
 $\Delta_\text{citra}$ didefinisikan secara analog. $\Delta_\text{teks}$ yang mendekati nol
 berarti model tidak memakai teks, berapa pun akurasinya. Ukuran ini hanya sah bila
 penggantinya masih berada di dalam distribusi yang dikenal model. Pengganti yang keluar
@@ -245,6 +250,7 @@ pertama dan $c$ jumlah dokumen yang hanya benar pada classifier kedua:
 \begin{equation}\label{eq:mcnemar}
   \chi^2 = \frac{(|b - c| - 1)^2}{b + c}
 \end{equation}
+
 Statistik ini berdistribusi $\chi^2$ dengan satu derajat bebas. Versi eksaknya adalah uji
 binomial dua sisi atas $b$ dari $b + c$ pasangan berbeda dengan peluang $0{,}5$. Untuk $m$
 perbandingan sekaligus, nilai $p$ dikoreksi dengan prosedur Holm \parencite{holm1979}:

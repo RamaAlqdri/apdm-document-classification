@@ -102,6 +102,6 @@ dipertimbangkan untuk memperkuat E6, tetapi hanya sebagai opsi.
 1. **v0.1a, tanpa GPU:** kode analisis per kelas, uji statistik, tumpang tindih, dan label
    bersih; lalu naskah IEEE (klaim kontribusi, pembahasan, future work), folder v0.1, catatan
    perubahan. Versi LNCS anonim dibuat setelah hasil CV masuk.
-2. **v0.1b, laptop:** CV 5-lipat x 3 seed; mulai transkripsi manual.
+2. **v0.1b, laptop:** CV 5-lipat x 3 seed ([[18-validasi-silang]], kode siap); mulai transkripsi manual.
 3. **v0.2, komputasi dosen:** BERT dan LayoutLMv3, RVL-CDIP bersih, gangguan OCR, fusi
    berbobot kualitas OCR, Donut bila sempat.

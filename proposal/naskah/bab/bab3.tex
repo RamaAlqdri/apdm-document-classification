@@ -21,6 +21,7 @@ Penelitian terdiri atas lima langkah:
   fusion.
   \item Mengevaluasi akurasi, uji statistik, dan pemanfaatan modalitas.
 \end{enumerate}
+
 Embedding, arsitektur, dan cabang citra sengaja dibuat tetap, supaya setiap perbedaan
 hasil hanya dapat berasal dari mesin OCR atau dari aturan fusion.
 
@@ -52,6 +53,7 @@ Protokol pembagian data mengikuti \textcite{audebert2020}:
   antar-kondisi tidak tercampur perbedaan data. Indeks dibekukan ke disk beserta sidik
   jari daftar dokumen.
 \end{itemize}
+
 Pemakaian dataset dibatasi untuk keperluan akademik non-komersial, dan tidak ada berkas
 dataset yang didistribusikan ulang.
 
@@ -263,6 +265,7 @@ dan matriks konfusi. Untuk fusion ditambahkan dua ukuran turunan dari oracle:
   \text{potensi} = \mathrm{OA}_\text{ORACLE} - \mathrm{OA}_\text{IMAGE}, \qquad
   \text{panen} = \frac{\mathrm{OA}_\text{fusion} - \mathrm{OA}_\text{IMAGE}}{\text{potensi}}
 \end{equation}
+
 Panen menyatakan bagian dari potensi teks yang benar-benar dimanfaatkan fusion.
 
 Perbandingan dua model memakai uji McNemar eksak (Persamaan~\ref{eq:mcnemar}) pada data

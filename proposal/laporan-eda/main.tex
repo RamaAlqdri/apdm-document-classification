@@ -4,6 +4,10 @@
 % Kompilasi: latexmk main.tex   (pdfLaTeX + biber)
 \documentclass[12pt,a4paper,oneside]{report}
 \usepackage{gaya/ubtesis}
+% same number-to-title gap at every heading level
+\titleformat{\section}[hang]{\bfseries\ukuran{14}}{\thesection}{0.5em}{}
+\titleformat{\subsection}[hang]{\bfseries\ukuran{13}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}[hang]{\bfseries\itshape\ukuran{12}}{\thesubsubsection}{0.5em}{}
 \usepackage{makecell}  % sel tabel bertumpuk
 \addbibresource{referensi.bib}
 

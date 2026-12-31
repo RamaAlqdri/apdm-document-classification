@@ -20,7 +20,8 @@ from .config import ROOT
 # Modules whose __main__ is a self-check that runs without any dataset.
 SELF_CHECKS = ["config", "data", "splits", "text_features", "datasets",
                "models.text_models", "models.image_model", "models.fusion", "train",
-               "ocr", "eda", "experiment", "compare", "plots", "setup_env"]
+               "ocr", "eda", "experiment", "compare", "crossval", "plots",
+               "setup_env"]
 
 KAGGLE_JSON = Path.home() / ".kaggle" / "kaggle.json"
 KAGGLE_TOKEN = Path.home() / ".kaggle" / "access_token"
@@ -127,7 +128,9 @@ def run_self_checks(modules=SELF_CHECKS, skip=()) -> dict[str, str | None]:
     for m in modules:
         if m in skip:
             continue
-        r = subprocess.run([sys.executable, "-m", f"src.{m}"], cwd=ROOT,
+        # these two do real work without the flag
+        flag = ["--periksa"] if m in ("compare", "crossval") else []
+        r = subprocess.run([sys.executable, "-m", f"src.{m}", *flag], cwd=ROOT,
                            capture_output=True, text=True)
         out[m] = None if r.returncode == 0 else (r.stderr.strip().splitlines() or ["?"])[-1]
     return out

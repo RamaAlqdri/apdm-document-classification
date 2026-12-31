@@ -31,11 +31,12 @@ terbukti merambat ke tugas berikutnya \parencite{zhang2025}. Bagaimana pilihan m
 memengaruhi klasifikasi dokumen multimodal, dan seberapa jauh model gabungan memakai
 teksnya, belum diukur.
 
-\subsection{Dari Progress 1 ke Penelitian Ini}\label{sec:riwayat}
+\subsection{Studi Acuan dan Arah Penelitian}\label{sec:riwayat}
 
-Pada Progress~1, kelompok kami mengusulkan replikasi \textcite{audebert2020}. Paper ini
+Penelitian ini berangkat dari replikasi \textcite{audebert2020}. Paper ini
 menggabungkan MobileNetV2 untuk citra halaman dengan FastText dan CNN~1D untuk teks hasil
-Tesseract, dan diuji pada dataset Tobacco3482. Ada empat alasan memilihnya:
+Tesseract, dan diuji pada dataset Tobacco3482. Ada empat alasan memilihnya sebagai titik
+awal:
 \begin{enumerate}
   \item topiknya menggabungkan dua modalitas yang asalnya sama tetapi sifatnya berbeda;
   \item datanya terbuka, yaitu citra di Kaggle dan teks OCR-nya sebagai QS-OCR;
@@ -44,12 +45,12 @@ Tesseract, dan diuji pada dataset Tobacco3482. Ada empat alasan memilihnya:
   paper.
 \end{enumerate}
 
-Tanggapan dosen pengampu atas Progress~1 dan tindak lanjutnya dirangkum pada
+Tanggapan dosen pengampu atas rancangan replikasi tersebut dan tindak lanjutnya dirangkum pada
 Tabel~\ref{tab:tanggapan}.
 
 \begin{table}[H]
   \centering
-  \caption{Tanggapan dosen pengampu atas Progress 1 dan tindak lanjutnya}
+  \caption{Tanggapan dosen pengampu atas rancangan replikasi dan tindak lanjutnya}
   \label{tab:tanggapan}
   \fontsize{10}{12}\selectfont
   \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{5.2cm}|>{\raggedright\arraybackslash}X|}
@@ -73,10 +74,9 @@ Tabel~\ref{tab:tanggapan}.
   \end{tabularx}
 \end{table}
 
-Soal referensi, perlu dicatat satu hal. Paper Audebert sebenarnya sudah terbit di ECML
-PKDD 2019 Workshops, Springer CCIS vol.~1167 (2020); Progress~1 keliru mengutip versi
-arXiv-nya. Namun tahun terbitnya tetap tidak memenuhi syarat, sehingga posisinya sebagai
-referensi utama tetap diganti.
+Paper Audebert dikutip dari versi terbitnya di ECML PKDD 2019 Workshops, Springer CCIS
+vol.~1167 (2020), bukan dari versi arXiv-nya. Namun tahun terbitnya tetap tidak memenuhi
+syarat minimal 2025, sehingga posisinya sebagai referensi utama diganti.
 
 \textbf{Pencarian referensi baru} dilakukan melalui Crossref dan Semantic Scholar, dengan
 empat kriteria:
@@ -88,6 +88,7 @@ empat kriteria:
   \item metadata (DOI, volume, halaman) dapat diverifikasi;
   \item teks lengkapnya dapat dibaca.
 \end{enumerate}
+
 Hasilnya dirangkum pada Tabel~\ref{tab:referensi-baru}. Khusus \textcite{larson2025},
 yang dibaca baru abstraknya.
 
@@ -122,7 +123,7 @@ pada GPU 16~GB dengan RVL-CDIP, jauh di luar perangkat yang tersedia. Yang diamb
 paper ini adalah aturan fusion rata-rata logit dan arah lanjutan yang disebut penulisnya
 sendiri. Embedding BERT-nya semula direncanakan sebagai variabel kedua, tetapi ditunda.
 
-Replikasi Audebert pada Progress~1 (Fase~1) tetap dipakai sebagai fondasi. Hasilnya
+Replikasi Audebert (Fase~1) tetap dipakai sebagai fondasi. Hasilnya
 menjadi sel acuan, yaitu QS-OCR dengan FastText, dan memberi satu pelajaran yang menentukan
 rancangan di sini: fusion konkatenasi yang dilatih \textit{end-to-end} mencapai akurasi di
 atas baseline citra, tetapi uji \textit{missing modality} menunjukkan cabang teksnya nyaris

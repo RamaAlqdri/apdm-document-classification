@@ -116,6 +116,49 @@ notebook membuatnya ulang.
 
 ---
 
+## Validasi silang 5 lipatan x 3 seed (v0.1b)
+
+Tidak memakai notebook dan tidak butuh hasil lama. Dari laptop kosong:
+
+```bash
+git clone https://github.com/RamaAlqdri/apdm-document-classification.git
+cd apdm-document-classification
+py -3.12 -m venv venv                  # macOS/Linux: python3.12 -m venv venv
+venv\Scripts\activate                  # macOS/Linux: source venv/bin/activate
+pip install -r requirements.txt
+python -m src.crossval --jam 8         # setiap sesi; ulangi sampai tabel akhir tercetak
+```
+
+**Jeda dan lanjut.** Satu perintah itu mengerjakan semuanya: unduhan, OCR, fitur, 60 model, tabel.
+
+- `--jam 8` berhenti sendiri dengan rapi setelah sekitar 8 jam. Angkanya bebas.
+- `Ctrl+C` menghentikan saat itu juga. Yang hilang paling banyak satu halaman OCR atau satu
+  model yang sedang dilatih.
+- Laptop boleh dimatikan setelah itu. Perintah yang sama melanjutkan dari titik terakhir dan
+  mencetak baris `Kemajuan`.
+- Mati sendiri setelah sesi (Windows, Command Prompt):
+  `python -m src.crossval --jam 8 & shutdown /s /t 60`
+- Unduhan FastText (4,2 GB) dan pembuatan fitur teks sebaiknya selesai dalam satu sesi, karena
+  bagian itu mengulang dari awal bila terputus.
+- Setelah OCR selesai, `python -m src.crossval --cepat` mencetak perkiraan lama pelatihan.
+
+| Langkah | Waktu di RTX 3050 4 GB |
+|---|---|
+| OCR Tesseract / PaddleOCR / EasyOCR | 1,4 / 7,4 / 31 jam (diukur pada run lama) |
+| Unduhan dan fitur teks | tergantung internet; fitur sekitar 5-15 menit |
+| Pelatihan 60 model | dicetak oleh `--cepat` |
+
+- **Simpan `reports/cv5/teks_ocr.csv.gz` ke GDrive begitu OCR selesai.** Dengan berkas
+  itu di tempatnya, OCR 40 jam tidak pernah diulang.
+- Teks OCR lama yang ditemukan kembali (`data/interim/ocr/<mesin>/*.json`) cukup dikembalikan
+  ke folder itu; langsung dipakai.
+- Skrip membandingkan jumlah kata per halaman dengan run lama (`cek_ocr_ulang.csv`).
+- Latih semua model di satu perangkat; ukuran micro-batch mengikuti VRAM.
+- Matikan mode tidur Windows selama sesi berjalan.
+- Kirim balik folder `reports/cv5/`.
+
+---
+
 ## Setelah selesai: isi catatan vault
 
 Sel terakhir mencetak blok siap-salin (field Dataview `oa::`, `macro_f1::`, dan

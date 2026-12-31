@@ -1,0 +1,46 @@
+% Laporan tahap kelompok, format FILKOM UB (sama dengan proposal/laporan-eda).
+% Kompilasi: latexmk main.tex   (pdfLaTeX + biber)
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage{gaya/ubtesis}
+% same number-to-title gap at every heading level
+\titleformat{\section}[hang]{\bfseries\ukuran{14}}{\thesection}{0.5em}{}
+\titleformat{\subsection}[hang]{\bfseries\ukuran{13}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}[hang]{\bfseries\itshape\ukuran{12}}{\thesubsubsection}{0.5em}{}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\definecolor{ink}{HTML}{24334C}\definecolor{bluewash}{HTML}{E6EEF9}
+\definecolor{warm}{HTML}{FFF3DF}\definecolor{greenwash}{HTML}{E2F1EA}
+\addbibresource{referensi.bib}
+
+% Penomoran laporan: 1, 1.1, Tabel 1, Gambar 1 — tidak mengikuti nomor bab.
+\renewcommand\thesection{\arabic{section}}
+\counterwithout{table}{chapter}
+\counterwithout{figure}{chapter}
+\counterwithout{equation}{chapter}
+\renewcommand\theequation{\arabic{equation}}
+\defbibheading{laporan}{\section*{Daftar Referensi}}
+\pretocmd{\section}{\Needspace{8\baselineskip}}{}{}
+
+% ------------------------------------------------------------- data sampul
+\newcommand\judul{Eksplorasi Lanjut: Pengaruh Mesin OCR dan Aturan Fusion pada Klasifikasi Dokumen Multimodal}
+\newcommand\matakuliah{ANALISIS \& PEMROSESAN DATA MULTIMODAL}
+\newcommand\pengampu{Dr. Eng. Fitra Abdurrachman Bachtiar, S.T., M.Eng.}
+\newcommand\programstudi{PROGRAM STUDI MAGISTER ILMU KOMPUTER}
+\newcommand\departemen{DEPARTEMEN TEKNIK INFORMATIKA}
+\newcommand\fakultas{FAKULTAS ILMU KOMPUTER}
+\newcommand\universitas{UNIVERSITAS BRAWIJAYA}
+\newcommand\anggota{%
+  Yulian Anggreaif Rudamaga & 256150100011001 \\
+  Zalzabila Rani             & 256150100011008 \\
+  Ramadhani Al-Qadri         & 256150100011010 \\}
+
+\begin{document}
+\margininduk
+\input{awal/sampul}
+
+\marginisi
+\pagenumbering{arabic}
+\input{bagian/isi}
+
+\printbibliography[heading=laporan]
+\end{document}

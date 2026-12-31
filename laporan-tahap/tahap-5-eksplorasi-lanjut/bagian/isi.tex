@@ -1,0 +1,375 @@
+\section{Tujuan}\label{sec:tujuan}
+
+Dua laporan sebelumnya membangun model fusion dengan satu sumber teks, yaitu QS-OCR. Mutu
+teks hasil OCR karena itu belum pernah diuji sebagai faktor tersendiri. Eksplorasi lanjut
+(Fase 2) menjadikan mesin OCR sebagai variabel dan membandingkan dua aturan fusion.
+
+Dua pertanyaan yang dijawab:
+
+\begin{enumerate}
+  \item Seberapa besar pilihan mesin OCR mengubah kinerja cabang teks?
+  \item Apakah cabang teks yang lebih kuat memberi manfaat lebih besar ketika digabung dengan
+  citra?
+\end{enumerate}
+
+\textbf{Jawaban singkat.} Pilihan OCR mengubah akurasi cabang teks sampai 5,44 poin
+persentase. Hasil fusion terbaik adalah CONCAT dengan PaddleOCR, yaitu 86,74\%, naik 5,05 poin
+di atas model citra. Namun teks yang lebih kuat tidak selalu memberi kenaikan fusion yang lebih
+besar.
+
+\section{Rancangan Eksperimen}\label{sec:rancangan}
+
+\subsection{Data dan kondisi OCR}
+
+Dataset yang dipakai adalah Tobacco3482 (3.482 dokumen, 10 kelas). Setiap seed (42, 43, dan 44)
+memakai 720 dokumen latih, 80 validasi, dan 2.682 uji yang terstratifikasi. Semua kondisi OCR
+pada seed yang sama memakai pembagian data yang sama.
+
+\begin{table}[H]
+  \centering
+  \caption{Empat kondisi OCR}
+  \label{tab:kondisi}
+  \fontsize{10}{12}\selectfont
+  \begin{tabularx}{\linewidth}{|l|>{\raggedright\arraybackslash}X|l|}
+    \hline
+    \textbf{Kondisi} & \textbf{Mesin} & \textbf{Sumber citra} \\ \hline
+    QS-OCR & Tesseract 4.0.0-beta.1, teks rilis publik (acuan) & TIF asli \\ \hline
+    Tesseract-JPG & Tesseract 5.4.0, bahasa Inggris & JPG proyek \\ \hline
+    EasyOCR & EasyOCR 1.7.2, bahasa Inggris & JPG proyek \\ \hline
+    PaddleOCR & PaddleOCR 3.7.0, model PP-OCRv5 mobile & JPG proyek \\ \hline
+  \end{tabularx}
+\end{table}
+
+Tiga kondisi terakhir membaca citra JPG yang sama, sehingga perbedaannya berasal dari mesin OCR.
+QS-OCR berbeda versi mesin dan sumber citra sekaligus, sehingga selisihnya terhadap kondisi lain
+adalah efek gabungan.
+
+\subsection{Model dan aturan fusion}
+
+Cabang citra memakai MobileNetV2 dan cabang teks memakai FastText beku dengan CNN1D. Keduanya
+dilatih terpisah. Arsitektur dan hiperparameternya sama untuk semua kondisi OCR.
+
+\begin{figure}[H]
+  \centering
+  \resizebox{\linewidth}{!}{\input{bagian/pipeline}}
+  \caption{Alur dua aturan fusion di atas model unimodal yang sama}
+  \label{fig:pipeline}
+\end{figure}
+
+\begin{itemize}
+  \item \textbf{CONCAT} menggabungkan fitur citra dan teks, lalu melatih \textit{head} baru di
+  atas kedua cabang yang dibekukan. Idenya mengikuti \textcite{audebert}, tetapi tidak dilatih
+  \textit{end-to-end}.
+  \item \textbf{LATE} merata-ratakan logit kedua cabang tanpa pelatihan tambahan, mengikuti
+  aturan \textcite{kashyap}.
+\end{itemize}
+
+Oracle dihitung sebagai batas atas pemilih: sebuah dokumen dianggap benar bila salah satu cabang
+benar. Oracle memakai label uji, jadi bukan model yang dapat dipakai.
+
+\subsection{Cara menilai}
+
+Kinerja dilaporkan sebagai akurasi (OA) dan macro-F1, dengan rerata dan simpangan baku populasi
+tiga seed. Perbedaan diuji dengan McNemar berpasangan dan koreksi Holm pada tiap seed
+($\alpha=0{,}05$). Sebuah perbedaan disebut konsisten hanya bila signifikan dan searah di
+ketiga seed.
+
+\section{Keluaran Mesin OCR}\label{sec:keluaran}
+
+Tobacco3482 tidak memiliki transkripsi acuan, sehingga galat OCR tidak dapat diukur langsung.
+Sebagai gantinya dipakai proksi: jumlah kata, halaman tanpa kata, dan OOV, yaitu porsi kata yang
+tidak ditemukan dalam daftar kata bahasa Inggris.
+
+\begin{table}[H]
+  \centering
+  \caption{Proksi kualitas keluaran OCR pada 3.482 dokumen}
+  \label{tab:proksi}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{Median kata} & \textbf{Halaman kosong (\%)} & \textbf{Median OOV (\%)} \\ \hline
+    QS-OCR & 160 & 1,06 & 5,48 \\ \hline
+    Tesseract-JPG & 161 & 0,60 & 5,73 \\ \hline
+    EasyOCR & 157 & 0,17 & 13,56 \\ \hline
+    PaddleOCR & 162 & 0,06 & 5,41 \\ \hline
+  \end{tabular}
+\end{table}
+
+Jumlah kata keempat kondisi hampir sama. Perbedaan yang menonjol adalah OOV EasyOCR, sekitar dua
+setengah kali kondisi lain. PaddleOCR paling jarang menghasilkan halaman tanpa kata.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{fase2_ocr_proksi_kualitas}
+  \caption{Sebaran OOV dan jumlah kata per dokumen menurut mesin OCR}
+  \label{fig:proksi}
+\end{figure}
+
+\section{Pengaruh OCR terhadap Cabang Teks}\label{sec:teks}
+
+\subsection{Akurasi keseluruhan}
+
+\begin{table}[H]
+  \centering
+  \caption{Akurasi cabang teks per seed dan rerata (\%)}
+  \label{tab:teks}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{42} & \textbf{43} & \textbf{44} & \textbf{OA} & \textbf{Macro-F1} \\ \hline
+    QS-OCR & 73,45 & 72,48 & 72,04 & 72,66 $\pm$ 0,59 & 70,17 $\pm$ 0,53 \\ \hline
+    Tesseract-JPG & 69,13 & 70,28 & 69,69 & 69,70 $\pm$ 0,47 & 65,47 $\pm$ 0,83 \\ \hline
+    EasyOCR & 71,55 & 70,81 & 72,30 & 71,55 $\pm$ 0,61 & 68,62 $\pm$ 0,95 \\ \hline
+    PaddleOCR & 74,98 & 75,73 & 74,72 & 75,14 $\pm$ 0,43 & 72,00 $\pm$ 0,57 \\ \hline
+  \end{tabular}
+\end{table}
+
+PaddleOCR menghasilkan cabang teks terbaik dan Tesseract-JPG terlemah, dengan selisih 5,44 poin
+pada arsitektur yang sama. EasyOCR lebih baik daripada Tesseract-JPG walaupun OOV-nya jauh lebih
+tinggi, jadi OOV saja tidak cukup untuk memilih mesin OCR.
+
+\begin{table}[H]
+  \centering
+  \caption{Nilai p McNemar antar-OCR pada cabang teks setelah koreksi Holm}
+  \label{tab:mcnemar}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{Pasangan OCR} & \textbf{Seed 42} & \textbf{Seed 43} & \textbf{Seed 44} & \textbf{Signifikan} \\ \hline
+    QS-OCR / Tesseract-JPG & $<$ 0,001 & 0,043 & 0,009 & 3 dari 3 \\ \hline
+    QS-OCR / EasyOCR & 0,059 & 0,136 & 0,790 & 0 dari 3 \\ \hline
+    QS-OCR / PaddleOCR & 0,059 & $<$ 0,001 & 0,007 & 2 dari 3 \\ \hline
+    Tesseract-JPG / EasyOCR & 0,016 & 0,575 & 0,009 & 2 dari 3 \\ \hline
+    Tesseract-JPG / PaddleOCR & $<$ 0,001 & $<$ 0,001 & $<$ 0,001 & 3 dari 3 \\ \hline
+    EasyOCR / PaddleOCR & $<$ 0,001 & $<$ 0,001 & 0,009 & 3 dari 3 \\ \hline
+  \end{tabular}
+\end{table}
+
+Tiga pasangan berbeda secara konsisten: PaddleOCR mengungguli Tesseract-JPG dan EasyOCR, dan
+QS-OCR mengungguli Tesseract-JPG. Keunggulan PaddleOCR atas QS-OCR hanya signifikan di dua seed.
+QS-OCR dan EasyOCR tidak berbeda signifikan di seed mana pun.
+
+\subsection{Kinerja per kelas}
+
+\begin{table}[H]
+  \centering
+  \caption{F1 cabang teks per kelas, rerata tiga seed (\%)}
+  \label{tab:kelas}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|c|}
+    \hline
+    \textbf{Kelas} & \textbf{QS-OCR} & \textbf{Tesseract-JPG} & \textbf{EasyOCR} & \textbf{PaddleOCR} & \textbf{Rentang} \\ \hline
+    Advertisement & 53,68 & 44,52 & 53,65 & \textbf{62,18} & 17,66 \\ \hline
+    Email & \textbf{95,33} & 95,03 & 95,18 & 95,16 & 0,29 \\ \hline
+    Form & 71,75 & 68,71 & 69,42 & \textbf{74,73} & 6,02 \\ \hline
+    Letter & 67,06 & 66,94 & 66,94 & \textbf{74,49} & 7,55 \\ \hline
+    Memo & 75,80 & 73,68 & 76,13 & \textbf{80,28} & 6,61 \\ \hline
+    News & \textbf{70,92} & 59,61 & 65,89 & 68,24 & 11,31 \\ \hline
+    Note & \textbf{62,06} & 56,45 & 60,36 & 52,86 & 9,20 \\ \hline
+    Report & 49,49 & 46,03 & 50,67 & \textbf{54,58} & 8,55 \\ \hline
+    Resume & 96,87 & 94,56 & 95,39 & \textbf{97,33} & 2,76 \\ \hline
+    Scientific & 58,74 & 49,13 & 52,54 & \textbf{60,13} & 11,01 \\ \hline
+  \end{tabular}
+\end{table}
+
+Angka tebal adalah nilai tertinggi tiap kelas. PaddleOCR tertinggi pada tujuh kelas, tetapi
+terendah pada Note. Advertisement paling peka terhadap pilihan OCR, sedangkan Email hampir tidak
+berubah. Mesin terbaik secara rerata belum tentu terbaik untuk setiap jenis dokumen.
+
+\section{Hasil Fusion}\label{sec:fusion}
+
+\subsection{LATE dan CONCAT}
+
+Model citra menjadi pembanding semua kondisi, dengan OA 81,69 $\pm$ 2,57\% dan macro-F1
+78,80 $\pm$ 3,41\%.
+
+\begin{table}[H]
+  \centering
+  \caption{Akurasi (OA) dan macro-F1 model fusion, rerata $\pm$ simpangan baku tiga seed (\%)}
+  \label{tab:fusion}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{OA LATE} & \textbf{OA CONCAT} & \textbf{F1 LATE} & \textbf{F1 CONCAT} \\ \hline
+    QS-OCR & 84,56 $\pm$ 2,21 & 83,16 $\pm$ 1,19 & 83,20 $\pm$ 2,32 & 82,21 $\pm$ 1,19 \\ \hline
+    Tesseract-JPG & 83,76 $\pm$ 1,74 & 83,49 $\pm$ 1,02 & 81,95 $\pm$ 1,74 & 82,38 $\pm$ 0,83 \\ \hline
+    EasyOCR & 85,38 $\pm$ 1,58 & 85,67 $\pm$ 0,34 & 83,64 $\pm$ 1,67 & 84,41 $\pm$ 0,15 \\ \hline
+    PaddleOCR & 86,53 $\pm$ 1,22 & 86,74 $\pm$ 0,14 & 84,81 $\pm$ 1,42 & 85,24 $\pm$ 0,16 \\ \hline
+  \end{tabular}
+\end{table}
+
+Rerata kedua aturan fusion berada di atas model citra pada semua kondisi OCR. Yang tertinggi
+adalah CONCAT dengan PaddleOCR (OA 86,74\%, macro-F1 85,24\%). Keunggulan ini tidak berlaku di
+setiap run: CONCAT berada di bawah model citra pada QS-OCR seed 43 dan Tesseract-JPG seed 42.
+
+\begin{table}[H]
+  \centering
+  \caption{OA LATE / CONCAT per seed (\%). Tanda * berarti berbeda signifikan}
+  \label{tab:perseed}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{Seed 42} & \textbf{Seed 43} & \textbf{Seed 44} \\ \hline
+    QS-OCR & 86,09 / 84,75* & 86,17 / 81,88* & 81,43 / 82,85* \\ \hline
+    Tesseract-JPG & 83,78 / 82,66 & 85,87 / 84,94 & 81,62 / 82,89 \\ \hline
+    EasyOCR & 86,13 / 85,72 & 86,84 / 86,06 & 83,18 / 85,23* \\ \hline
+    PaddleOCR & 86,65 / 86,58 & 87,96 / 86,73* & 84,97 / 86,91* \\ \hline
+  \end{tabular}
+\end{table}
+
+Tidak ada aturan fusion yang menang secara konsisten. Pada PaddleOCR, LATE unggul signifikan di
+seed 43, tetapi CONCAT unggul signifikan di seed 44.
+
+\subsection{Apakah teks yang lebih kuat lebih bermanfaat?}
+
+\begin{table}[H]
+  \centering
+  \caption{Kenaikan OA terhadap model citra dan potensi oracle (poin persentase)}
+  \label{tab:gain}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{OA teks (\%)} & \textbf{Gain LATE} & \textbf{Gain CONCAT} & \textbf{Potensi oracle} \\ \hline
+    QS-OCR & 72,66 & 2,87 & 1,47 & 8,54 \\ \hline
+    Tesseract-JPG & 69,70 & 2,06 & 1,80 & 7,81 \\ \hline
+    EasyOCR & 71,55 & 3,69 & 3,98 & 8,03 \\ \hline
+    PaddleOCR & 75,14 & 4,83 & 5,05 & 9,10 \\ \hline
+  \end{tabular}
+\end{table}
+
+Dari Tesseract-JPG ke PaddleOCR, akurasi teks dan kenaikan fusion sama-sama meningkat. Namun
+hubungannya tidak selalu searah: teks EasyOCR lebih lemah daripada QS-OCR, tetapi kenaikan
+fusion-nya lebih besar. Pada 12 kombinasi OCR dan seed, korelasi Spearman antara akurasi teks dan
+kenaikan fusion adalah 0,52 untuk LATE dan 0,29 untuk CONCAT. Angka ini bersifat eksploratif
+karena kombinasi tersebut berbagi model citra dan dokumen.
+
+Potensi oracle berkisar 7,81 sampai 9,10 poin. Pada PaddleOCR, CONCAT mengambil 5,05 dari 9,10
+poin yang tersedia, sehingga masih ada ruang perbaikan.
+
+\subsection{Pola kesalahan model terbaik}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.72\linewidth]{fase2_konfusi_terbaik}
+  \caption{Matriks konfusi CONCAT dengan PaddleOCR pada seed 42, dinormalkan per baris}
+  \label{fig:konfusi}
+\end{figure}
+
+Gambar~\ref{fig:konfusi} berasal dari satu seed, bukan rerata. Scientific paling sulit dikenali:
+hanya 46\% yang benar, 20\% diprediksi sebagai Report, dan 17\% sebagai Form. Sekitar 15\% Report
+diprediksi sebagai Letter.
+
+\section{Uji Penggantian Modalitas}\label{sec:pengganti}
+
+Uji ini memeriksa apa yang terjadi bila satu modalitas hilang. Modalitas tersebut diganti dengan
+dua cara: keluaran cabang untuk masukan kosong, atau rerata keluaran pada data latih. Bobot model
+tidak diubah.
+
+\begin{table}[H]
+  \centering
+  \caption{Teks diganti: selisih OA terhadap model citra (poin persentase)}
+  \label{tab:tanpateks}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{CONCAT kosong} & \textbf{CONCAT rerata} & \textbf{LATE kosong} & \textbf{LATE rerata} \\ \hline
+    QS-OCR & $-$56,30 & $-$10,80 & $-$2,20 & $-$13,22 \\ \hline
+    Tesseract-JPG & $-$59,10 & $-$13,01 & $-$0,83 & $-$12,88 \\ \hline
+    EasyOCR & $-$13,71 & $-$2,57 & $-$0,09 & $-$7,57 \\ \hline
+    PaddleOCR & $-$30,08 & $-$2,70 & $-$0,26 & $-$7,44 \\ \hline
+  \end{tabular}
+\end{table}
+
+\begin{table}[H]
+  \centering
+  \caption{Citra diganti: selisih OA terhadap model teks (poin persentase)}
+  \label{tab:tanpacitra}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{CONCAT kosong} & \textbf{CONCAT rerata} & \textbf{LATE kosong} & \textbf{LATE rerata} \\ \hline
+    QS-OCR & $-$11,15 & $-$0,45 & $-$26,78 & $-$2,85 \\ \hline
+    Tesseract-JPG & $-$13,46 & 0,61 & $-$27,11 & $-$3,58 \\ \hline
+    EasyOCR & $-$20,18 & $-$1,72 & $-$33,68 & $-$4,03 \\ \hline
+    PaddleOCR & $-$21,60 & $-$1,42 & $-$34,85 & $-$4,24 \\ \hline
+  \end{tabular}
+\end{table}
+
+Besarnya penurunan sangat bergantung pada penggantinya:
+
+\begin{itemize}
+  \item Pada CONCAT dengan PaddleOCR, jarak terhadap model citra menyusut dari 30,08 menjadi
+  2,70 poin ketika teks kosong diganti rerata.
+  \item Pada LATE berlaku sebaliknya. Saat teks hilang, keluaran untuk teks kosong justru lebih
+  dekat ke model citra daripada rerata logit.
+  \item Saat citra hilang, rerata membawa kedua aturan mendekati model teks, paling jauh 4,24
+  poin di bawahnya.
+\end{itemize}
+
+Penurunan akurasi akibat masukan kosong karena itu tidak dapat dibaca sebagai besarnya kontribusi
+suatu modalitas.
+
+\subsection{Lonjakan prediksi Note}
+
+\begin{table}[H]
+  \centering
+  \caption{Porsi dokumen uji yang diprediksi sebagai Note oleh CONCAT (\%)}
+  \label{tab:note}
+  \fontsize{10}{12}\selectfont\setlength{\tabcolsep}{4pt}
+  \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \textbf{OCR} & \textbf{Masukan lengkap} & \textbf{Teks kosong} & \textbf{Head tanpa dokumen kosong} & \textbf{Rerata latih} \\ \hline
+    QS-OCR & 7,49 & 72,69 & 48,27 & 7,18 \\ \hline
+    Tesseract-JPG & 6,70 & 75,58 & 81,67 & 8,39 \\ \hline
+    EasyOCR & 6,08 & 19,24 & 19,24 & 4,28 \\ \hline
+    PaddleOCR & 5,67 & 31,98 & 31,98 & 5,88 \\ \hline
+  \end{tabular}
+\end{table}
+
+Porsi Note yang sebenarnya hanya 5,78\%. Saat teks dikosongkan, CONCAT pada QS-OCR dan
+Tesseract-JPG memprediksi sekitar tiga perempat dokumen sebagai Note. Dugaan awalnya, bias ini
+berasal dari dokumen berteks kosong di data latih. Dugaan itu tidak didukung: setelah dokumen
+tersebut dikeluarkan dari pelatihan \textit{head}, lonjakan tetap terjadi dan bahkan naik pada
+Tesseract-JPG. Penyebab pastinya belum diketahui.
+
+\section{Perbandingan dengan Penelitian Rujukan}\label{sec:banding}
+
+\begin{table}[H]
+  \centering
+  \caption{Akurasi fusion pada Tobacco3482 menurut penelitian}
+  \label{tab:rujukan}
+  \fontsize{10}{12}\selectfont
+  \begin{tabularx}{\linewidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}X|c|}
+    \hline
+    \textbf{Penelitian} & \textbf{Model dan data latih} & \textbf{OA (\%)} \\ \hline
+    \textcite{audebert} & Fusion fitur \textit{end-to-end}, 800 dokumen latih & 87,8 \\ \hline
+    \textcite{kanchi} & EfficientNet-B0 dan BERT/HAN, tanpa pralatih RVL-CDIP & 90,3 \\ \hline
+    \textcite{kashyap} & EfficientNetB3 dan BERT, dilatih pada RVL-CDIP & 92,00 \\ \hline
+    Penelitian ini & CONCAT dengan PaddleOCR, 720 dokumen latih & 86,74 \\ \hline
+  \end{tabularx}
+\end{table}
+
+Hasil terbaik penelitian ini 1,06 poin di bawah Audebert. Tabel ini hanya memberi konteks, bukan
+peringkat, karena pembagian data, arsitektur, dan data pralatihnya berbeda.
+
+\section{Kesimpulan}\label{sec:kesimpulan}
+
+\begin{enumerate}
+  \item \textbf{Pilihan OCR berpengaruh nyata pada cabang teks.} PaddleOCR mencapai 75,14\%,
+  dibandingkan 69,70\% pada Tesseract-JPG, dan perbedaannya konsisten di ketiga seed.
+  \item \textbf{Fusion bermanfaat, tetapi besarnya bergantung pada OCR.} Kenaikan rerata terhadap
+  model citra berkisar 1,47 sampai 5,05 poin, dan tidak selalu mengikuti kekuatan cabang teks.
+  \item \textbf{LATE dan CONCAT tidak memiliki pemenang yang konsisten.} LATE lebih sederhana
+  karena tidak perlu dilatih, sedangkan rerata tertinggi dicapai CONCAT dengan PaddleOCR.
+  \item \textbf{Uji modalitas hilang harus menyebutkan penggantinya.} Hasilnya dapat berubah
+  puluhan poin hanya karena cara mengganti masukan.
+\end{enumerate}
+
+\textbf{Keterbatasan.} Hasil berlaku untuk satu dataset, satu embedding (FastText), dan tiga
+seed. Set uji antar-seed dapat beririsan. Galat OCR tidak diukur langsung karena tidak ada
+transkripsi acuan.
+
+\textbf{Arah berikutnya} adalah embedding kontekstual seperti BERT, fitur tata letak dari posisi
+teks, dan pengujian pada dataset lain.
+
+\emph{Sumber angka: \texttt{pipeline.ipynb} dan tabel di \texttt{reports/fase2/}. Angka penelitian
+lain dikutip dari paper masing-masing.}

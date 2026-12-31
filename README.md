@@ -73,6 +73,8 @@ Notebook per tahap yang lama (Fase 1, tahap 10-11) disimpan dengan outputnya di
 | `datasets.py`, `train.py` | Dataset/DataLoader, loop training, oracle, metrik |
 | `models/` | CNN1D, MobileNetV2, `ConcatHead` (Fase 2), `FusionModel` (Fase 1) |
 | `experiment.py` | training unimodal + cache keluaran, LATE, CONCAT, missing modality, McNemar |
+| `compare.py` | uji fusi terhadap baseline, per kelas, tumpang tindih kesalahan |
+| `crossval.py` | validasi silang 5 lipatan x 3 seed (v0.1b), lihat RUNBOOK |
 | `plots.py` | gambar untuk notebook |
 | `ablation.py` | ablasi Fase 1 (dipakai notebook arsip) |
 

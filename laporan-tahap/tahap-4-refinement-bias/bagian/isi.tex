@@ -134,7 +134,9 @@ Scientific 54, Advertisement 48, Note 41, News 39, Resume 25 (rasio 5,1 : 1).
 
 Ukuran kelas \textbf{tidak} menjelaskan kinerja. Korelasi Spearman antara jumlah data latih
 dan F1 cabang teks lemah dan tidak signifikan di semua kondisi OCR (rho 0,13--0,32;
-p \textgreater{} 0,36). Resume, kelas terkecil, justru mendapat F1 tertinggi (0,95--0,97).
+p \textgreater{} 0,36). Resume, kelas terkecil, justru
+mendapat F1 tertinggi pada tiga dari empat mesin OCR (0,95--0,97) dan tertinggi kedua pada
+Tesseract-JPG (0,946).
 
 \subsection{Kesenjangan antar-kelas}\label{kesenjangan-antar-kelas}
 
@@ -176,12 +178,13 @@ kelas terbesar hanya 17,8\% dokumen.
     QS-OCR & 17,8\% & 72,7\% (Note) & 27,9\% \\ \hline
     Tesseract-JPG & 17,5\% & 75,6\% (Note) & 20,9\% \\ \hline
     EasyOCR & 17,9\% & 24,1\% & 21,5\% \\ \hline
-    PaddleOCR & 17,5\% & 48,2\% (Email, Note) & 19,4\% \\ \hline
+    PaddleOCR & 17,5\% & 48,1\% (Email, Note) & 19,4\% \\ \hline
   \end{tabularx}
 \end{table}
 Saat teks kosong, model CONCAT pada QS-OCR dan Tesseract runtuh ke kelas Note. Mengganti
-input kosong dengan rerata fitur latih hampir menghilangkan bias ini, sehingga keruntuhan
-itu terutama efek input di luar distribusi.
+input kosong dengan rerata fitur latih memangkas sebagian besar bias ini, walaupun pada
+QS-OCR porsinya (27,9\%) masih di atas kondisi normal (17,8\%). Pola ini konsisten dengan
+efek input di luar distribusi.
 
 \section{Kesimpulan Tahap 4}\label{kesimpulan-tahap-4}
 
@@ -201,5 +204,5 @@ itu terutama efek input di luar distribusi.
   fitur latih, bukan input kosong.
 \end{itemize}
 
-\emph{Sumber angka: notebook \texttt{06\_ablasi} sampai \texttt{09\_uji\_perbaikan} (Fase 1, run 2026-09-30) dan
-\texttt{reports/fase2/} (Fase 2). Tidak ada angka yang dibuat untuk dokumen ini.}
+\emph{Sumber angka: notebook \texttt{06\_ablasi} sampai \texttt{09\_uji\_perbaikan} (Fase 1, run 2026-09-30),
+serta \texttt{analisis\_bias\_fairness} yang membaca \texttt{reports/fase2/} (Fase 2). Tidak ada angka yang dibuat untuk dokumen ini.}

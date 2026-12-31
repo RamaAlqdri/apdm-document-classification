@@ -4,8 +4,9 @@ Notebook di folder ini adalah riwayat kerja Fase 1 (Tahap 3-8, replikasi Audeber
 dua tahap awal Fase 2 (10: OCR multi-mesin, 11: kurasi + EDA). Output eksekusinya
 disimpan apa adanya karena angka di `vault/30-eksperimen/` merujuk ke sini.
 
-Notebook ini **tidak untuk dijalankan ulang** dari folder ini: path `ROOT` di sel
-pertamanya mengandaikan lokasi lama `notebooks/`. Seluruh logikanya yang masih dipakai
+Notebook ini riwayat, bukan jalur kerja aktif. Path `ROOT` di 03-09 dan 11 sudah
+diperbaiki sehingga bisa dijalankan ulang dari folder ini; notebook lain masih
+mengandaikan lokasi lama `notebooks/`. Seluruh logikanya yang masih dipakai
 sudah dipindah ke `src/` dan dipanggil oleh satu notebook aktif:
 
     notebooks/pipeline.ipynb      (atau: python run_all.py)

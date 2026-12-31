@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import os
 import re
 import statistics
 import sys
@@ -220,7 +221,11 @@ def run_engine(engine: Engine, name: str, docs: Iterable[tuple[str, Path]],
     done, errors, spent = 0, 0, 0.0
     print(f"[{name}] {len(docs)} dokumen, {len(docs) - len(todo)} sudah ada, "
           f"{len(todo)} dikerjakan", flush=True)
+    stop_at = float(os.environ.get("APDM_BERHENTI", "inf"))     # set by crossval --jam
     for k, (doc_id, path) in enumerate(todo, 1):
+        if time.time() > stop_at:
+            print(f"[{name}] batas waktu sesi, {len(todo) - k + 1} halaman tersisa", flush=True)
+            break
         t0 = time.perf_counter()
         try:
             items, text = engine(Path(path))
