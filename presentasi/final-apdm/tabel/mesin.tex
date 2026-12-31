@@ -1,0 +1,16 @@
+\begin{tabularx}{\linewidth}{@{}Yrrrr@{}}
+\toprule
+\textbf{Pasangan} & \textbf{Selisih} & \textbf{Seed 42} & \textbf{Seed 43} & \textbf{Seed 44}\\\midrule
+\multicolumn{5}{@{}l}{\textit{TEXT}}\\
+EasyOCR dan Tesseract-JPG & 1,85 & 0,005 & 0,575* & 0,004\\
+PaddleOCR dan EasyOCR & 3,59 & $<$0,001 & $<$0,001 & 0,004\\
+PaddleOCR dan Tesseract-JPG & 5,44 & $<$0,001 & $<$0,001 & $<$0,001\\
+\multicolumn{5}{@{}l}{\textit{LATE}}\\
+EasyOCR dan Tesseract-JPG & 1,63 & $<$0,001 & 0,051* & 0,003\\
+PaddleOCR dan EasyOCR & 1,14 & 0,292* & 0,048 & $<$0,001\\
+PaddleOCR dan Tesseract-JPG & 2,77 & $<$0,001 & $<$0,001 & $<$0,001\\
+\multicolumn{5}{@{}l}{\textit{CONCAT}}\\
+EasyOCR dan Tesseract-JPG & 2,17 & $<$0,001 & 0,126* & $<$0,001\\
+PaddleOCR dan EasyOCR & 1,07 & 0,075* & 0,256* & 0,003\\
+PaddleOCR dan Tesseract-JPG & 3,24 & $<$0,001 & 0,003 & $<$0,001\\
+\bottomrule\end{tabularx}

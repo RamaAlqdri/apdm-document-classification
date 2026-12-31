@@ -10,3 +10,7 @@ paket-progress.zip
 *.fdb_latexmk
 
 paket-final.zip
+
+# data pribadi: repo ini publik
+profil.tex
+gambar/foto-*.jpg

@@ -1,8 +1,8 @@
-\begin{tabularx}{\linewidth}{@{}L{2.15cm}L{2.05cm}YY@{}}
+\begin{tabularx}{\linewidth}{@{}L{2.2cm}L{1.7cm}YYrrr@{}}
 \toprule
-\textbf{Pembanding} & \textbf{Acuan} & \textbf{Implementasi proyek} & \textbf{Batas perbandingan}\\\midrule
-TEXT dan IMAGE & Audebert & FastText + CNN1D dan MobileNetV2. & Framework dan split diadaptasi.\\\midrule
-CONCAT & Audebert & Proyeksi citra 128, gabung teks 128, head FC. & Encoder beku, berbeda dari end-to-end paper. Lebar head dipilih proyek.\\\midrule
-LATE & Kashyap & Rata-rata logit unimodal, bobot sama. & Aturan fusion diadopsi, backbone tetap milik proyek.\\\midrule
-BERT + HAN & Kanchi & Referensi representasi teks. & Tidak diimplementasikan sebagai pembanding eksperimen tahap ini.\\\bottomrule
+\textbf{Studi} & \textbf{OCR} & \textbf{Model teks dan citra} & \textbf{Fusi} & \textbf{TEXT} & \textbf{IMAGE} & \textbf{Fusi}\\\midrule
+Audebert dkk. & Tesseract & FastText + CNN1D, MobileNetV2 & Fitur, \textit{end-to-end} & 73,8 & 84,5 & 87,8\\
+Kanchi dkk. & Tesseract & BERT + HAN, EfficientNetB0 & Gabungan fitur & -- & 86,0 & 90,3\\
+Kashyap dkk. & Komersial & BERT, EfficientNetB3, dilatih di RVL-CDIP & Rata-rata logit & 90,28 & 89,05 & 92,00\\
+Penelitian ini & Tiga mesin & FastText + CNN1D, MobileNetV2 & CONCAT dan LATE & 75,14 & 81,69 & 86,74\\\bottomrule
 \end{tabularx}

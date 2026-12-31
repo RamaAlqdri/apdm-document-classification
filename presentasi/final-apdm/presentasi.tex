@@ -1,145 +1,231 @@
-% Compile: latexmk -pdf presentasi.tex
+% Kompilasi: latexmk presentasi.tex. Tabel angka dan grafik dibuat oleh hasil.py.
 \documentclass[aspectratio=169,10pt]{beamer}
 \input{tema}
 \title{Pengaruh Mesin OCR terhadap Klasifikasi Dokumen Multimodal}
 \begin{document}
-\ifdefined\Sambungan
-\setcounter{framenumber}{11}
-\else
 \begin{frame}[plain]
 \vspace{6mm}{\small\color{teal}\textbf{Kelompok 2\quad APDM\quad Presentasi Akhir}}\par
 \vspace{12mm}
 {\LARGE\bfseries Pengaruh Mesin OCR terhadap\par Pemanfaatan Modalitas Teks pada\par Klasifikasi Dokumen Multimodal\par}
-\vspace{5mm}{\color{muted}Metodologi, evaluasi fusion, dan kesimpulan}\par
+\vspace{5mm}{\color{muted}Versi 0.1, Desember 2026}\par
 \vfill
 {\small\begin{tabular}{@{}ll@{}}Yulian Anggreaif Rudamaga & 256150100011001\\Zalzabila Rani & 256150100011008\\Ramadhani Al-Qadri & 256150100011010\end{tabular}}\par\vspace{5mm}
 \end{frame}
 
-\begin{frame}[t]{Rumusan Masalah dan Bukti yang Diperlukan}
-\relax
-\textbf{Dasar pengembangan}\par\vspace{1mm}
-Ketiga paper belum mengisolasi pengaruh pilihan OCR pada model serta pembagian data yang sama.
-\vspace{4mm}
-{\tbl\begin{tabularx}{\linewidth}{@{}L{1.2cm}YY@{}}\toprule
-\textbf{RM} & \textbf{Pertanyaan} & \textbf{Bukti yang digunakan}\\\midrule
-RM1 & Seberapa besar kondisi OCR mengubah kinerja cabang teks? & Perbandingan TEXT empat kondisi OCR pada arsitektur dan split yang sama.\\\midrule
-RM2 & Apakah cabang teks yang lebih kuat memberi manfaat lebih besar ketika digabung dengan citra? & Perbandingan fusion terhadap IMAGE, dua aturan fusion, dan oracle.\\\bottomrule
-\end{tabularx}}\par
-\take{Fokus: pengaruh OCR dan manfaat penggabungan, dengan komponen lain dikontrol.}
-\src{Audebert (2020), Kanchi (2022), Kashyap (2026); dua RM pada presentasi sebelumnya.}
+\begin{frame}[t]{Rumusan Masalah dan Kontribusi}
+\relax % tanpa ini, kurung pertama dibaca sebagai subjudul
+\textbf{Celah penelitian.} Setiap studi rujukan hanya memakai satu sistem OCR, sehingga pengaruh OCR belum terpisah dari pengaruh model.
+\par\vspace{4mm}
+\textbf{RM1.} Seberapa besar pilihan OCR mengubah kinerja cabang teks?\par\vspace{1mm}
+\textbf{RM2.} Apakah cabang teks yang lebih kuat memberi manfaat lebih besar saat digabung dengan citra?
+\par\vspace{5mm}
+\textbf{Kontribusi}
+\begin{enumerate}\setlength\itemsep{1.5mm}
+\item Perbandingan terkendali tiga mesin OCR, sebelum dan sesudah fusi.
+\item Uji apakah teks yang lebih baik memberi kenaikan fusi lebih besar, lengkap dengan selang 95\%.
+\item Pemeriksaan apakah model fusi benar-benar memakai teksnya.
+\end{enumerate}
+\src{Audebert (2020), Kanchi (2022), Kashyap (2026). Celah ini berlaku untuk ketiga studi tersebut.}
 \end{frame}
 
-\begin{frame}[t]{Spesifikasi Data dan Preprocessing}
+\begin{frame}[t]{Studi Rujukan}
+\relax
+{\tbl\input{pembanding}}\par
+\take{Angka paper adalah konteks, bukan peringkat. Data latih, pembagian, dan sumber gambarnya berbeda.}
+\src{OA pada Tobacco3482, persen. Baris penelitian ini memakai PaddleOCR dan CONCAT.}
+\end{frame}
+
+\begin{frame}[t]{Data, Kondisi OCR, dan Preprocessing}
 \relax
 {\tbl\begin{tabularx}{\linewidth}{@{}L{3.2cm}Y@{}}\toprule
 \textbf{Komponen} & \textbf{Spesifikasi}\\\midrule
-Dataset dan split & Tobacco3482, 3.482 dokumen, 10 kelas. Setiap seed: 720 latih, 80 validasi, 2.682 uji. Stratifikasi, seed 42/43/44.\\
-Empat kondisi OCR & QS-OCR: Tesseract 4 beta dari TIF asli. Tesseract 5.4, EasyOCR 1.7.2, PaddleOCR 3.7.0 dijalankan pada JPG yang sama.\\
-Preprocessing citra & Grayscale, tiga kanal, resize 384 $\times$ 384 tanpa padding, tensor dan normalisasi ImageNet.\\
-Preprocessing teks & Tokenisasi spaCy, buang token tanda baca dan whitespace. Truncation atau zero-padding ke 500 token.\\
-Representasi teks & FastText pretrained 300 dimensi, bobot embedding beku. Kapitalisasi, angka, stopword, dan salah eja dipertahankan.\\\bottomrule
+Dataset & Tobacco3482, 3.482 dokumen, 10 kelas. Setiap seed: 720 latih, 80 validasi, 2.682 uji. Seed 42, 43, dan 44.\\
+Mesin OCR & Tesseract 5.4.0, EasyOCR 1.7.2, dan PaddleOCR 3.7.0 membaca gambar JPG yang sama.\\
+Acuan & QS-OCR: teks rilis dari TIFF asli dengan Tesseract 4 beta. Tidak ikut uji statistik.\\
+Citra & \textit{Grayscale}, tiga kanal, $384\times384$, normalisasi ImageNet.\\
+Teks & Tokenisasi spaCy, 500 token pertama, vektor FastText 300 dimensi yang dibekukan.\\\bottomrule
 \end{tabularx}}\par
-\vspace{3mm}{\small\color{muted}QS-OCR adalah acuan eksternal, bukan OCR ulang JPG. Perbandingannya melibatkan versi dan sumber citra. Split proyek merupakan adaptasi protokol Audebert.}
-\src{src/config.py, splits.py, ocr.py, text\_features.py; reports/fase2/ocr\_meta.json.}
+\take{Perbandingan utama hanya memakai tiga mesin yang membaca gambar yang sama.}
+\src{src/config.py, src/ocr.py, reports/fase2/ocr\_meta.json.}
 \end{frame}
 
-\begin{frame}[t]{Pipeline dan Dua Metode Fusion}
+\begin{frame}[t]{Alur Model dan Dua Aturan Fusi}
 \relax
 \centering\input{pipeline}\par\vspace{3mm}
 \begin{minipage}{\linewidth}\small
-\textbf{CONCAT:} intermediate fusion pada fitur. Latih proyeksi dan head di atas encoder beku.\\[2mm]
-\textbf{LATE:} decision-level fusion. Rata-rata logit dari model unimodal yang sama, tanpa training tambahan.
+\textbf{CONCAT:} menggabungkan fitur, lalu melatih \textit{head} baru di atas model yang dibekukan.\\[2mm]
+\textbf{LATE:} merata-ratakan logit dua model yang sama, tanpa pelatihan tambahan.\\[2mm]
+{\color{muted}Pelatihan: SGD, \textit{learning rate} 0,01, momentum 0,9, berhenti setelah 15 epoch tanpa perbaikan validasi.}
 \end{minipage}
-\src{src/models/fusion.py; src/experiment.py. QS-OCR dipasangkan berdasarkan ID, OCR lain membaca JPG asal.}
 \end{frame}
 
-\begin{frame}[t]{Spesifikasi Model dan Pelatihan}
-\relax
-{\tbl\begin{tabularx}{\linewidth}{@{}L{3.2cm}Y@{}}\toprule
-\textbf{Komponen} & \textbf{Spesifikasi}\\\midrule
-TEXT & CNN1D empat lapis, 512 kanal, kernel 12, max-pooling antar-lapis dan sepanjang waktu. Fitur akhir 128 dimensi.\\
-IMAGE & MobileNetV2 pretrained ImageNet, fine-tuning. Global average pooling menghasilkan fitur 1280 dimensi.\\
-Head CONCAT & Proyeksi citra 1280 ke 128. Konkatenasi 256, FC 256, BatchNorm, ReLU, dropout 0,5, FC 10.\\
-Optimizer dan loss & SGD, learning rate 0,01, momentum 0,9. Cross-entropy. Batch target 40, micro-batch 8 dan akumulasi gradien.\\
-Epoch dan validasi & Batas TEXT 100, IMAGE 200, head 200. Checkpoint OA validasi terbaik, early stopping patience 15.\\
-Urutan training & Latih unimodal, bekukan encoder, latih proyeksi dan head CONCAT. LATE memakai logit unimodal.\\\bottomrule
-\end{tabularx}}\par
-\vspace{2mm}{\small\color{muted}Micro-batch mengubah statistik BatchNorm. AMP aktif pada training CUDA. CONCAT berbeda dari training end-to-end Audebert.}
-\src{src/config.py, train.py, models/text\_models.py, models/image\_model.py, models/fusion.py.}
-\end{frame}
-
-\begin{frame}[t]{Rancangan Eksperimen untuk Menjawab RM}
+\begin{frame}[t]{Rancangan Eksperimen}
 \relax
 {\tbl\input{eksperimen}}\par
-\vspace{4mm}
-\textbf{Jumlah konfigurasi}\par\vspace{1mm}
-12 model TEXT, 3 model IMAGE, dan 12 head CONCAT. LATE menghasilkan 12 keluaran tanpa pelatihan tambahan. Total \textbf{24 evaluasi fusion utama}.
-\vspace{3mm}{\small\color{muted}E1--E3 memakai hasil training/evaluasi yang tersedia. E4 adalah analisis turunannya. Semua perbandingan dalam satu seed memakai dokumen uji yang sama.}
-\src{notebooks/pipeline.ipynb, src/experiment.py; reports/fase2/.}
+\vspace{3mm}
+{\small Setiap selisih diuji dengan McNemar pada dokumen uji yang sama. Koreksi Holm dihitung per seed untuk tiga mesin, $p<0{,}05$.}
+\src{src/experiment.py, notebooks/pipeline.ipynb.}
 \end{frame}
 
-\begin{frame}[t]{Metode Pembanding dari Penelitian Terdahulu}
+\begin{frame}[t]{E1: PaddleOCR Memberi Cabang Teks Terbaik}
 \relax
-{\tbl\input{pembanding}}\par
-\take{Pembanding utama diuji dalam protokol proyek. Angka paper asli menjadi konteks, bukan perbandingan langsung.}
-\src{Audebert, Bagian 3--4; Kanchi, Bagian 3; Kashyap, Bagian 3; implementasi src/.}
-\end{frame}
-
-\begin{frame}[t]{E1: Pengaruh OCR terhadap Cabang Teks}
-\relax
-{\tbl\input{tabel/text}}\par
-\vspace{4mm}
-\begin{itemize}\setlength\itemsep{2mm}
-\item Selisih OA terbaik dan terendah \textbf{5,44 poin persentase} pada model yang sama.
-\item PaddleOCR lebih baik daripada Tesseract-JPG pada ketiga seed, signifikan setelah koreksi Holm (McNemar).
-\item EasyOCR memiliki OOV lebih tinggi, tetapi TEXT-nya lebih baik daripada Tesseract-JPG. OOV saja belum cukup menjelaskan kinerja.
+{\smalltbl\input{tabel/text}}\par
+\vspace{3mm}\textbf{Selisih OA antarmesin (poin) dan nilai $p$ Holm}\par\vspace{1mm}
+{\smalltbl\input{tabel/mesin-text}}\par
+\vspace{2mm}
+\begin{itemize}\setlength\itemsep{1.5mm}
+\item PaddleOCR lebih baik daripada kedua mesin lain di ketiga seed. Selisihnya dari Tesseract \textbf{5,44 poin}.
+\item EasyOCR punya OOV 13,56\%, Tesseract 5,73\%, tetapi EasyOCR lebih baik. OOV tidak cukup untuk memilih mesin.
 \end{itemize}
-\src{grid\_per\_seed.csv dan uji\_h1\_mcnemar\_antar\_ocr.csv. Rerata $\pm$ SD populasi tiga seed, dalam persen.}
+\src{grid\_per\_seed.csv, uji\_h1\_mcnemar\_antar\_ocr.csv. * tidak signifikan. Rerata $\pm$ SD tiga seed.}
 \end{frame}
 
-\begin{frame}[t]{E2--E3: Baseline Citra dan Akurasi Fusion}
+\begin{frame}[t]{E2--E3: Fusi Lebih Tinggi daripada Citra Saja}
 \relax
-\textbf{IMAGE: $81{,}69 \pm 2{,}57\%$}, sama untuk semua kondisi OCR.\par\vspace{3mm}
+\textbf{IMAGE: 81,69 $\pm$ 2,57\%}, sama untuk semua kondisi OCR.\par\vspace{3mm}
 {\tbl\input{tabel/oa}}\par
 \vspace{4mm}
 \begin{itemize}\setlength\itemsep{2mm}
-\item Rerata fusion pada seluruh kondisi lebih tinggi daripada baseline IMAGE.
-\item CONCAT + PaddleOCR mencapai \textbf{86,74\%}, naik \textbf{5,05 poin} di atas rerata IMAGE.
-\item Keunggulan rerata tidak berarti setiap seed unggul. CONCAT berada di bawah IMAGE pada dua kombinasi OCR--seed.
+\item Semua rerata fusi di atas IMAGE. Tertinggi: CONCAT dengan PaddleOCR, \textbf{86,74\%}, naik 5,05 poin.
+\item Selisih PaddleOCR dan Tesseract menyusut dari 5,44 poin menjadi 2,77 poin (LATE) dan 3,24 poin (CONCAT). Keduanya tetap signifikan di ketiga seed.
 \end{itemize}
-\src{grid\_per\_seed.csv. Angka persen, rerata $\pm$ SD populasi tiga seed. Oracle adalah acuan pemilih dari dua unimodal.}
+\src{grid\_per\_seed.csv. OA dalam persen. ORACLE memakai label uji dan hanya menunjukkan ruang perbaikan.}
 \end{frame}
 
-\begin{frame}[t]{E3: Macro-F1 dan Perbandingan Antar-Fusion}
+\begin{frame}[t]{E3: Kenaikan Fusi Belum Pasti dengan Tiga Seed}
 \relax
-{\tbl\input{tabel/f1}}\par
-\vspace{2mm}{\small IMAGE macro-F1: $78{,}80 \pm 3{,}41\%$. CONCAT + PaddleOCR tertinggi: $85{,}24 \pm 0{,}16\%$.}\par
-\vspace{3mm}\textbf{Pemenang yang berbeda nyata pada tiap seed}\par\vspace{1mm}
+\centering\includegraphics[height=4.6cm]{grafik-kenaikan}\par\vspace{2mm}
+\begin{minipage}{\linewidth}
+\begin{itemize}\setlength\itemsep{1.5mm}
+\item Hanya 2 dari 6 selang 95\% yang tidak memuat nol: LATE dengan EasyOCR dan PaddleOCR.
+\item Kenaikan terbesar, 5,05 poin, punya selang $[-3{,}14;\ 13{,}23]$.
+\item Selang CONCAT lebar terutama karena model citra seed 44 lemah (78,08\%, seed lain di atas 83\%).
+\end{itemize}
+\src{Turunan grid\_per\_seed.csv. Penanda penuh: rerata. Penanda kosong: tiap seed. Selang $t$ dengan dua derajat bebas.}
+\end{minipage}
+\end{frame}
+
+\begin{frame}[t]{E3: Tidak Ada Aturan Fusi yang Selalu Unggul}
+\relax
+\textbf{Aturan yang lebih baik secara signifikan pada tiap seed}\par\vspace{1mm}
 {\smalltbl\input{tabel/mcnemar}}\par
-\vspace{2mm}{\small\color{muted}McNemar, Holm atas empat kondisi per seed, $p<0{,}05$. Tidak ada aturan fusion yang unggul signifikan dan searah di ketiga seed pada seluruh kondisi.}
-\src{grid\_per\_seed.csv; uji\_h3\_mcnemar\_late\_vs\_concat.csv. ``Tidak nyata'' bukan bukti kesetaraan.}
-\end{frame}
-
-\begin{frame}[t]{E4: Manfaat Teks terhadap Fusion}
-\relax
-\small
-Gain = OA fusion $-$ OA IMAGE. Potensi = OA oracle $-$ OA IMAGE.\par\vspace{3mm}
-{\tbl\input{tabel/gain}}\par
-\vspace{2mm}{\small OA TEXT dalam persen. Gain dan potensi dalam poin persentase, dari rerata tiga seed.}\par
+\vspace{4mm}\textbf{Macro-F1 (\%)}\par\vspace{1mm}
+{\smalltbl\input{tabel/f1}}\par
 \vspace{3mm}
-\begin{itemize}\setlength\itemsep{2mm}
-\item Dari Tesseract-JPG ke PaddleOCR, TEXT serta gain kedua fusion meningkat.
-\item Hubungannya tidak monoton. TEXT EasyOCR di bawah QS-OCR, tetapi gain fusion-nya lebih besar.
-\item Gain mengukur manfaat kinerja. Ukuran ini belum membuktikan mekanisme pemanfaatan teks di dalam jaringan.
+\begin{itemize}
+\item Hanya 3 dari 9 perbandingan signifikan. CONCAT menang pada seed dengan model citra yang lemah.
 \end{itemize}
-\src{Turunan grid\_per\_seed.csv. Oracle memakai label uji untuk analisis, bukan model prediksi yang dapat diterapkan.}
+\src{uji\_h3\_mcnemar\_late\_vs\_concat.csv, grid\_per\_seed.csv. Tidak signifikan bukan bukti setara. IMAGE macro-F1: 78,80 $\pm$ 3,41.}
 \end{frame}
 
-\fi
-\input{penutup}
-\begin{frame}[t]{Referensi dan Sumber Hasil}
+\begin{frame}[t]{E4: Teks Lebih Baik, Kenaikan Lebih Besar, tetapi Tidak Sebanding}
+\relax
+{\tbl\input{tabel/gain}}\par
+\vspace{4mm}
+\begin{itemize}\setlength\itemsep{2mm}
+\item Pada tiga mesin, urutan kenaikan sama dengan urutan akurasi teks, di setiap seed.
+\item EasyOCR ke PaddleOCR: teks naik 3,59 poin, tetapi kenaikan fusi hanya bertambah sekitar 1,1 poin.
+\item QS-OCR tidak mengikuti urutan. Gambarnya berbeda, jadi sebabnya tidak bisa dikaitkan dengan mesin OCR.
+\end{itemize}
+\src{Turunan grid\_per\_seed.csv. OA TEXT dalam persen, kenaikan dan potensi dalam poin di atas IMAGE.}
+\end{frame}
+
+\begin{frame}[t]{E5: Pengaruh OCR Berbeda pada Setiap Kelas}
+\relax
+\centering\includegraphics[height=5.2cm]{grafik-kelas}\par\vspace{1mm}
+\begin{minipage}{\linewidth}
+\begin{itemize}\setlength\itemsep{1mm}
+\item Rentang terbesar: Advertisement 17,66 poin. Terkecil: Email 0,15 poin.
+\item PaddleOCR terbaik pada 8 dari 10 kelas, tetapi paling rendah pada Note (52,86\%).
+\end{itemize}
+\src{f1\_per\_kelas\_text.csv. Belum ada uji signifikansi per kelas.}
+\end{minipage}
+\end{frame}
+
+\begin{frame}[t]{E6: Hasil Uji Teks Hilang Bergantung pada Penggantinya}
+\relax
+\small Teks diganti saat pengujian. \textbf{Kosong}: keluaran model untuk teks kosong. \textbf{Rerata}: rerata keluaran data latih.
+\par\vspace{3mm}
+{\tbl\input{tabel/pengganti-teks}}\par
+\vspace{1mm}{\color{muted}OA dikurangi OA IMAGE, dalam poin.}
+\par\vspace{3mm}
+\begin{itemize}\setlength\itemsep{1.5mm}
+\item CONCAT dengan PaddleOCR: turun 30,08 poin dengan teks kosong, hanya 2,70 poin dengan rerata.
+\item LATE sebaliknya: teks kosong hampir tidak berpengaruh, rerata menurunkan 7 sampai 13 poin.
+\item Penurunan akurasi tidak bisa langsung dibaca sebagai besarnya sumbangan teks.
+\end{itemize}
+\src{uji\_lanjutan\_selisih.csv, rerata tiga seed.}
+\end{frame}
+
+\begin{frame}[t]{E6: Teks Kosong Mendorong Prediksi ke Kelas Note}
+\relax
+{\tbl\input{tabel/note}}\par
+\vspace{1mm}{\small\color{muted}Dokumen yang diprediksi sebagai Note oleh CONCAT, persen. Porsi sebenarnya 5,78\%.}
+\par\vspace{4mm}
+\begin{itemize}\setlength\itemsep{2mm}
+\item Pada Tesseract-JPG, teks kosong membuat 75,58\% dokumen ditebak sebagai Note.
+\item Melatih ulang \textit{head} tanpa contoh berteks kosong tidak menghilangkan lonjakan. Sebabnya belum diketahui.
+\item Pengganti rerata membawa porsinya kembali mendekati 5,78\%.
+\end{itemize}
+\src{uji\_lanjutan\_porsi\_note.csv, rerata tiga seed.}
+\end{frame}
+
+\begin{frame}[t]{E7: Replikasi Audebert Lebih Rendah dan Hampir Tidak Memakai Teks}
+\relax
+{\tbl\begin{tabularx}{\linewidth}{@{}Yrrr@{}}\toprule
+\textbf{OA (\%)} & \textbf{TEXT} & \textbf{IMAGE} & \textbf{Fusi}\\\midrule
+Replikasi, rerata tiga seed & 72,66 & 80,86 & 83,42\\
+Audebert dkk. & 73,8 & 84,5 & 87,8\\\bottomrule
+\end{tabularx}}\par
+\vspace{3mm}
+\begin{itemize}\setlength\itemsep{1.5mm}
+\item Selisih terbesar sudah muncul di cabang citra: 3,6 poin. Cabang teks hanya berbeda 1,1 poin.
+\item Yang berbeda: gambar JPG, 720 dokumen latih, BatchNorm dari 8 dokumen, dan \textit{early stopping}.
+\item Baru \textit{early stopping} yang diuji: 200 epoch penuh menaikkan OA seed 42 dari 82,18\% ke 83,04\%.
+\item Mengosongkan teks hanya menurunkan OA 0,15 poin (seed 42). F1 Resume: TEXT 96,9\%, fusi 80,3\%.
+\end{itemize}
+\take{Akurasi fusi yang naik tidak membuktikan bahwa kedua modalitas dipakai.}
+\src{reports/tabel\_utama.csv, uji\_lanjutan.csv, uji\_perbaikan.csv; Audebert dkk., Tabel 3. F1 per kelas ada di laporan.}
+\end{frame}
+
+\begin{frame}[t]{Keterbatasan}
+\relax
+{\tbl\begin{tabularx}{\linewidth}{@{}L{3.2cm}Y@{}}\toprule
+\textbf{Bagian} & \textbf{Batas}\\\midrule
+Jumlah seed & Hanya tiga, dan data ujinya beririsan. Selang kenaikan lebar dan bersifat perkiraan.\\
+Uji statistik & Uji fusi terhadap IMAGE dan TEXT serta rerata per kelas model fusi belum dijalankan.\\
+Label dataset & 11,7\% label Tobacco3482 dilaporkan salah dan 16,7\% dokumen punya lebih dari satu label benar.\\
+Mutu OCR & Tidak ada transkripsi acuan. Yang diukur adalah manfaat teks untuk klasifikasi, bukan akurasi baca.\\
+Cakupan & Satu dataset berbahasa Inggris, satu embedding, dan model yang ringan.\\\bottomrule
+\end{tabularx}}\par
+\src{Mutu label: Lim dkk. (2024).}
+\end{frame}
+
+\begin{frame}[t]{Status dan Rencana Lanjutan}
+\relax
+{\smalltbl\input{lanjutan}}\par
+\src{Rencana v0.1. Validasi silang diperkirakan membutuhkan 45 jam pada RTX 3050.}
+\end{frame}
+
+\begin{frame}[t]{Kesimpulan}
+\relax
+\textbf{RM1. Pilihan OCR mengubah kinerja cabang teks.}\par\smallskip
+PaddleOCR 75,14\%, Tesseract 69,70\%. Perbedaannya signifikan di ketiga seed dan tidak merata antarkelas.
+\par\vspace{4mm}
+\textbf{RM2. Teks yang lebih kuat memberi kenaikan lebih besar, tetapi tidak sebanding.}\par\smallskip
+Selisih 5,44 poin pada teks menjadi 2,77 sampai 3,24 poin setelah fusi. Rerata terbaik adalah CONCAT dengan PaddleOCR, 86,74\%, tetapi selang kenaikannya masih memuat nol.
+\par\vspace{4mm}
+\textbf{Saran}
+\begin{itemize}\setlength\itemsep{1.5mm}
+\item Bandingkan mesin OCR lewat tugas akhirnya, bukan lewat statistik teks.
+\item Uji apakah model fusi memakai kedua masukan, dan sebutkan pengganti yang dipakai.
+\end{itemize}
+\vspace{2mm}{\small\color{muted}Berlaku untuk Tobacco3482, tiga mesin OCR, FastText + CNN1D, dan MobileNetV2.}
+\end{frame}
+
+\begin{frame}[t]{Referensi}
 \relax
 \footnotesize\setbeamertemplate{bibliography item}[text]\input{referensi}
-\vspace{2mm}{\small\color{muted}Hasil kelompok: reports/fase2/grid\_per\_seed.csv, unimodal\_per\_seed.csv, serta tabel McNemar. Semua hasil berasal dari eksekusi yang sudah tersedia.}
+\vspace{2mm}{\small\color{muted}Daftar lengkap ada di laporan akhir. Semua angka kelompok berasal dari hasil eksekusi di folder reports/.}
 \end{frame}
 \end{document}

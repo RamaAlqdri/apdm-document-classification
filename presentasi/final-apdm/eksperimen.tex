@@ -1,8 +1,11 @@
-\begin{tabularx}{\linewidth}{@{}L{1cm}YYL{1.4cm}@{}}
+\begin{tabularx}{\linewidth}{@{}L{0.8cm}YYL{1.1cm}@{}}
 \toprule
-\textbf{ID} & \textbf{Perbandingan dan kontrol} & \textbf{Keluaran yang dibaca} & \textbf{Tujuan}\\\midrule
-E1 & Empat OCR pada FastText + CNN1D dan split yang sama. & OA, macro-F1, perbedaan prediksi antar-OCR. & RM1\\\midrule
-E2 & IMAGE pada tiga seed. Model per seed dipakai bersama seluruh kondisi OCR. & Baseline citra sebelum menambah teks. & RM2\\\midrule
-E3 & CONCAT vs LATE pada model unimodal yang sama, untuk empat OCR. & Kinerja gabungan, gain terhadap IMAGE, McNemar antar-fusi. & RM2\\\midrule
-E4 & Kinerja TEXT dibandingkan dengan gain fusion dan potensi oracle. & Hubungan kekuatan teks dan manfaat fusion, secara eksploratif. & RM2\\\bottomrule
+\textbf{ID} & \textbf{Yang dibandingkan} & \textbf{Yang dibaca} & \textbf{RM}\\\midrule
+E1 & Tiga mesin OCR pada gambar, model teks, dan pembagian data yang sama. & OA, macro-F1, McNemar antarmesin. & RM1\\
+E2 & Model citra pada tiga seed. & Baseline sebelum teks ditambahkan. & RM2\\
+E3 & LATE dan CONCAT pada model unimodal yang sama. & Kenaikan atas IMAGE dengan selang 95\%, McNemar antarfusi. & RM2\\
+E4 & Kinerja TEXT dan kenaikan fusi. & Urutan dan besar kenaikan, potensi ORACLE. & RM2\\
+E5 & F1 setiap kelas. & Kelas yang paling dipengaruhi OCR. & RM1\\
+E6 & Teks atau citra diganti saat uji. & Perubahan OA menurut jenis pengganti. & RM2\\
+E7 & Replikasi jaringan Audebert secara \textit{end-to-end}. & Selisih dari angka paper dan pemakaian teks. & RM2\\\bottomrule
 \end{tabularx}
