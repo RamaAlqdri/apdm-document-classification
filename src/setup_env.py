@@ -20,7 +20,7 @@ from .config import ROOT
 # Modules whose __main__ is a self-check that runs without any dataset.
 SELF_CHECKS = ["config", "data", "splits", "text_features", "datasets",
                "models.text_models", "models.image_model", "models.fusion", "train",
-               "ocr", "eda", "experiment", "plots", "setup_env"]
+               "ocr", "eda", "experiment", "compare", "plots", "setup_env"]
 
 KAGGLE_JSON = Path.home() / ".kaggle" / "kaggle.json"
 KAGGLE_TOKEN = Path.home() / ".kaggle" / "access_token"
